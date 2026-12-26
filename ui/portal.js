@@ -9,8 +9,8 @@ try{localDB=JSON.parse(localStorage.getItem(localPortalKey)||'{}')||{};}catch(e)
 const publishedKey='quizflow_published_v1';
 let hostedAssignments=[];
 try{const saved=JSON.parse(localStorage.getItem(publishedKey)||'[]');if(Array.isArray(saved))hostedAssignments=saved;}catch(e){}
-function rememberPublished(a,deckId){
- a={...a,deckId};
+function rememberPublished(a,deckId,classId){
+ a={...a,deckId,classId:classId||null};
  hostedAssignments=[a,...hostedAssignments.filter(x=>x.code!==a.code)].slice(0,200);
  try{localStorage.setItem(publishedKey,JSON.stringify(hostedAssignments));}catch(e){}
 }
@@ -37,7 +37,8 @@ function editAssigned(){
  draft={id:'assignment-'+a.code,title:a.title,source:'Bài giao '+a.code,questions:JSON.parse(JSON.stringify(a.questions))};go('editor');
 }
 function deleteAssigned(code){
- openDialog('Xóa bài giao','<p>Xóa bài giao <strong>'+esc(code)+'</strong>? Mã này sẽ không còn dùng được. Bài đã có lượt làm cần được đóng để giữ kết quả.</p>','Xóa bài giao',async()=>{
+ const count=resultData?.assignment?.code===code?resultData.attempts.length:null;
+ openDialog('Xóa vĩnh viễn bài giao','<p>Xóa bài <strong>'+esc(code)+'</strong>'+(count!==null?' và '+count+' lượt làm':' và toàn bộ lượt làm liên quan')+'? Học sinh sẽ không dùng được mã này. Ứng dụng không thể hoàn tác thao tác.</p>','Xóa vĩnh viễn',async()=>{
   try{await api('/api/assignments/'+encodeURIComponent(code),'DELETE');closeDialog();go('assignments');toast('Đã xóa bài giao.');}
   catch(e){toast(e.message);}
  });
@@ -160,21 +161,22 @@ function renderPortal(){
  if(isStudentScreen())renderStudent();
 }
 function emptyAssignments(){return '<div class="panel empty"><div class="heading-icon">'+icon('layers')+'</div><h3>Chưa có bài giao</h3><p>Tạo bài từ thư viện để học sinh có thể nhập mã và làm bài.</p><div class="actions" style="justify-content:center">'+button('Tạo bài giao','publish','plus','primary')+'</div></div>';}
-function publishDialog(id){
+function publishDialog(id,initialMode='exam'){
  const decks=allDecks().filter(deckReady),initial=decks.find(d=>d.id===id)||decks[0];
  if(!initial){toast('Hãy hoàn chỉnh ít nhất một đề trước khi giao.');return;}
  openDialog('Tạo bài giao','<label class="field">Đề trong thư viện<select id="pub-deck">'+decks.map(d=>'<option value="'+esc(d.id)+'" '+(d.id===initial.id?'selected':'')+'>'+esc(d.title)+' · '+d.questions.length+' câu</option>').join('')+'</select></label>'+
  '<label class="field">Tên bài giao<input id="pub-title" value="'+esc(initial.title)+'"></label>'+
  '<label class="field">Hướng dẫn cho học sinh<textarea id="pub-description" rows="2" placeholder="Nhập hướng dẫn nếu cần"></textarea></label>'+
- '<label class="field">Khu vực học sinh<select id="pub-mode"><option value="exam">Thi / Kiểm tra</option><option value="practice">Ôn tập</option></select></label>'+
- '<label class="field">Thời gian làm bài<select id="pub-minutes">'+[0,5,10,15,20,30,45,60,90,120].map(n=>'<option value="'+n+'" '+(n===30?'selected':'')+'>'+(n?n+' phút':'Không giới hạn')+'</option>').join('')+'</select></label>'+
+ '<label class="field">Khu vực học sinh<select id="pub-mode"><option value="exam" '+(initialMode==='exam'?'selected':'')+'>Thi / Kiểm tra</option><option value="practice" '+(initialMode==='practice'?'selected':'')+'>Ôn tập</option></select></label>'+
+ (hostedStudio?'<label class="field">Lớp (tùy chọn)<select id="pub-class"><option value="">Chưa gắn lớp</option>'+studioData.classes.map(c=>'<option value="'+esc(c.id)+'">'+esc(c.name)+'</option>').join('')+'</select></label>':'')+
+ '<label class="field">Thời gian làm bài<select id="pub-minutes">'+[0,5,10,15,20,30,45,60,90,120].map(n=>'<option value="'+n+'" '+(n===(initialMode==='practice'?0:30)?'selected':'')+'>'+(n?n+' phút':'Không giới hạn')+'</option>').join('')+'</select></label>'+
  '<label class="field">Hạn nộp (tùy chọn)<input id="pub-close" type="datetime-local"></label>'+
  '<label><input id="pub-shuffle" type="checkbox"> Đảo thứ tự câu hỏi</label><label><input id="pub-review" type="checkbox" checked> Cho học sinh xem đáp án sau khi nộp</label>', 'Tạo mã bài',async()=>{
  const d=getDeck($('pub-deck').value),title=$('pub-title').value.trim(),close=$('pub-close').value;
  if(!title){toast('Hãy nhập tên bài giao.');return;}
  if(close&&new Date(close).getTime()<=Date.now()){toast('Hạn nộp phải ở tương lai.');return;}
  const payload={title,description:$('pub-description').value,questions:d.questions,deck:d,mode:$('pub-mode').value,minutes:+$('pub-minutes').value,closesAt:close?new Date(close).toISOString():null,shuffle:$('pub-shuffle').checked,showReview:$('pub-review').checked};
- try{const a=await api('/api/assignments','POST',payload);if(hostedStudio)rememberPublished(a,d.id);closeDialog();go('assignments');shareDialog(a.code);}
+ try{const a=await api('/api/assignments','POST',payload);if(hostedStudio)rememberPublished(a,d.id,$('pub-class')?.value);closeDialog();go('assignments');shareDialog(a.code);}
  catch(e){toast(e.message);}
  });
  $('pub-deck').addEventListener('change',()=>{$('pub-title').value=getDeck($('pub-deck').value).title;});

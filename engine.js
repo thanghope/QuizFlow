@@ -83,8 +83,9 @@
      return summary(a);
     }
     if(parts.length===3&&method==='DELETE'){
-     if(db.attempts.some(t=>t.code===a.code))fail('Bài đã có lượt làm. Hãy đóng bài để giữ kết quả.');
-     db.assignments=db.assignments.filter(x=>x.code!==a.code);return {ok:true};
+     const removedAttempts=db.attempts.filter(t=>t.code===a.code).length;
+     db.attempts=db.attempts.filter(t=>t.code!==a.code);
+     db.assignments=db.assignments.filter(x=>x.code!==a.code);return {ok:true,removedAttempts};
     }
     if(parts.length===4&&parts[3]==='results'&&method==='GET')return {assignment:{...summary(a),description:a.description,questions:a.questions,shuffle:a.shuffle},attempts:db.attempts.filter(t=>t.code===a.code).map(teacherAttempt)};
    }
