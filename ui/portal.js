@@ -64,12 +64,24 @@ function assignmentRow(a){
  button('Chia sẻ','share','arrow','secondary',a.code)+button('Kết quả','view-results','grid','primary',a.code)+'</div></div>';
 }
 function renderPortal(){
- if(hostedStudio&&(screen==='overview'||screen==='assignments')){
+ if(hostedStudio&&screen==='assignments'){
+  const decks=allDecks().filter(deckReady);
+  $('main').innerHTML=head('Quản lý lớp học','Giao bài','Chuẩn bị tệp đề để tạo bài giao trong cổng giáo viên trên máy.')+
+   '<section class="panel studio-handoff"><div class="eyebrow">Bước 1</div><h2>Chọn đề đã hoàn chỉnh</h2>'+
+   (decks.length?'<label class="field">Đề trong thư viện<select id="handoff-deck">'+decks.map(d=>'<option value="'+esc(d.id)+'">'+esc(d.title)+' · '+d.questions.length+' câu</option>').join('')+'</select></label>'+
+   '<div class="actions"><button class="btn primary" data-action="export-selected">'+icon('file')+' Tải tệp đề</button>'+button('Mở thư viện','nav','book','secondary','library')+'</div>':
+   '<p>Chưa có đề hoàn chỉnh. Hãy tạo đề và điền đủ đáp án.</p><div class="actions">'+button('Tạo đề','manual','plus','primary')+'</div>')+'</section>'+
+   '<section class="panel studio-handoff"><div class="eyebrow">Bước 2</div><h2>Tạo bài giao và xem kết quả</h2>'+
+   '<p>Mở cổng giáo viên trên máy tính, vào Thư viện đề → Khôi phục và chọn tệp vừa tải. Sau đó chọn Giao bài để lấy liên kết cho học sinh.</p>'+
+   '<p class="muted small">Cổng giáo viên trên máy cần kết nối cùng PostgreSQL với Vercel.</p></section>';
+  return;
+ }
+ if(hostedStudio&&screen==='overview'){
   $('main').innerHTML=head('Không gian giáo viên','Soạn đề trên web','Tạo và chỉnh sửa đề ngay trong trình duyệt của bạn.')+
    '<section class="dashboard-hero"><div><div class="hero-kicker">QUIZFLOW · GIÁO VIÊN</div><h2>Bắt đầu soạn đề</h2><p>Nhập tệp Word, PDF hoặc tạo câu hỏi thủ công.</p><div class="actions">'+
    button('Nhập đề','nav','upload','hero-button','import')+button('Tạo thủ công','manual','plus','hero-outline')+'</div></div>'+dashboardArt()+'</section>'+
-   '<section class="panel" style="margin-top:20px"><h2>Lưu và giao bài</h2><p>Đề được lưu trong trình duyệt này. Để giao bài và nhận kết quả trên Vercel, tải tệp đề rồi khôi phục trong cổng giáo viên trên máy tính đã kết nối PostgreSQL.</p><div class="actions">'+
-   button('Mở thư viện','nav','book','secondary','library')+button('Tải bản sao đề','backup','file','primary')+'</div></section>';
+   '<section class="panel studio-handoff"><h2>Lưu và giao bài</h2><p>Đề được lưu trong trình duyệt này. Mở mục Giao bài để tải đề và chuyển sang cổng giáo viên trên máy.</p><div class="actions">'+
+   button('Mở thư viện','nav','book','secondary','library')+button('Giao bài','nav','layers','primary','assignments')+'</div></section>';
   return;
  }
  if(screen==='overview'){
@@ -308,6 +320,7 @@ document.addEventListener('click',async e=>{
   case 'publish-deck':publishDialog(id);break;
   case 'backup':backupWorkspace();break;
   case 'export-deck':exportDeck(id);break;
+  case 'export-selected':if($('handoff-deck'))exportDeck($('handoff-deck').value);break;
   case 'restore':restoreWorkspace();break;
   case 'share':shareDialog(id);break;
   case 'view-results':viewResults(id);break;
