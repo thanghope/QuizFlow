@@ -129,3 +129,4 @@ input[type=checkbox],input[type=radio]{accent-color:var(--primary)}
 .bank-row small{color:var(--muted)}
 @media(max-width:850px){.studio-cards{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:560px){.studio-cards{gap:9px}.studio-card{min-height:115px;padding:12px 8px}.bank-filters{display:grid}.studio-search form{align-items:stretch;flex-direction:column}}
+@media(min-width:561px){.sidebar{overflow-y:auto;overscroll-behavior:contain}.sidebar .brand,.sidebar .nav-item,.sidebar .profile,.sidebar .side-tip,.sidebar .nav-label{flex-shrink:0}}

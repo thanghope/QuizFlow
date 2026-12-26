@@ -9,8 +9,8 @@ try{localDB=JSON.parse(localStorage.getItem(localPortalKey)||'{}')||{};}catch(e)
 const publishedKey='quizflow_published_v1';
 let hostedAssignments=[];
 try{const saved=JSON.parse(localStorage.getItem(publishedKey)||'[]');if(Array.isArray(saved))hostedAssignments=saved;}catch(e){}
-function rememberPublished(a,deckId,classId){
- a={...a,deckId,classId:classId||null};
+function rememberPublished(a,deckId){
+ a={...a,deckId};
  hostedAssignments=[a,...hostedAssignments.filter(x=>x.code!==a.code)].slice(0,200);
  try{localStorage.setItem(publishedKey,JSON.stringify(hostedAssignments));}catch(e){}
 }
@@ -29,6 +29,10 @@ function hidePublished(code){
   try{localStorage.setItem(publishedKey,JSON.stringify(hostedAssignments));}catch(e){}
   closeDialog();render();toast('Đã ẩn mục trên trình duyệt.');
  });
+}
+function assignmentDeleteHelp(code){
+ openDialog('Xóa bài giao','<p>Mã <strong>'+esc(code)+'</strong> đang được lưu trong PostgreSQL. Để xóa bài và các lượt làm, mở cổng giáo viên trên máy tính, chọn Giao bài → Kết quả → Xóa bài giao.</p>'+
+  '<p>Máy tính cần kết nối cùng cơ sở dữ liệu với Vercel. Thao tác này không thể hoàn tác trong ứng dụng.</p>','Đã hiểu',closeDialog);
 }
 function editAssigned(){
  const a=resultData?.assignment;if(!a||!Array.isArray(a.questions))return;
@@ -95,7 +99,7 @@ async function loadTeacherData(){
  if(hostedStudio)return;
  const seq=++loadSequence;
  try{const data=await api('/api/assignments');if(seq!==loadSequence)return;teacherData=data;
-  if(['overview','assignments'].includes(screen))render();
+  if(['overview','assignments','practice-assignments','exam-assignments'].includes(screen))render();
  }catch(e){toast(e.message);}
 }
 function metric(label,value,ic,theme){return '<div class="panel metric"><div class="metric-icon '+theme+'">'+icon(ic)+'</div><div><div class="metric-value">'+value+'</div><div class="muted small">'+label+'</div></div></div>';}
@@ -103,18 +107,18 @@ function dashboardArt(){return '<svg class="dashboard-art" viewBox="0 0 250 160"
 function assignmentRow(a){
  const closed=!a.open||(a.closesAt&&Date.parse(a.closesAt)<=Date.now());
  return '<div class="panel assignment-row"><div class="deck-icon">'+icon('layers')+'</div><div class="deck-info"><h3>'+esc(a.title)+'</h3><div class="meta"><span class="tag '+(closed?'warn':'green')+'">'+(closed?'Đã đóng':'Đang mở')+'</span><span>Mã '+esc(a.code)+'</span><span>· '+a.count+' câu</span><span>· '+a.submissions+' bài nộp</span></div></div><div class="row-actions">'+
- button('Chia sẻ','share','arrow','secondary',a.code)+button('Kết quả','view-results','grid','primary',a.code)+'</div></div>';
+ button('Chia sẻ','share','arrow','secondary',a.code)+button('Kết quả','view-results','grid','primary',a.code)+button('Xóa bài giao','delete-assignment','trash','ghost',a.code)+'</div></div>';
 }
 function renderPortal(){
- if(hostedStudio&&screen==='assignments'){
+ if(studioLayout()&&screen==='assignments'){
   const decks=allDecks().filter(deckReady);
   $('main').innerHTML=head('Quản lý lớp học','Giao bài','Chọn đề, thiết lập thời gian và tạo liên kết cho học sinh.')+
    '<section class="panel studio-handoff"><div class="eyebrow">Bước 1</div><h2>Chọn đề đã hoàn chỉnh</h2>'+
    (decks.length?'<label class="field">Đề trong thư viện<select id="handoff-deck">'+decks.map(d=>'<option value="'+esc(d.id)+'">'+esc(d.title)+' · '+d.questions.length+' câu</option>').join('')+'</select></label>'+
    '<div class="actions"><button class="btn primary" data-action="publish-selected">'+icon('layers')+' Tạo bài giao</button>'+button('Mở thư viện','nav','book','secondary','library')+'</div>':
    '<p>Chưa có đề hoàn chỉnh. Hãy tạo đề và điền đủ đáp án.</p><div class="actions">'+button('Tạo đề','manual','plus','primary')+'</div>')+'</section>'+
-   '<div class="section-title"><div><h2>Bài giao trên trình duyệt này</h2><p>Chia sẻ mã hoặc liên kết với học sinh.</p></div></div>'+
-   (hostedAssignments.length?'<div class="library-list">'+hostedAssignments.map(a=>'<div class="panel assignment-row"><div class="deck-icon">'+icon('layers')+'</div><div class="deck-info"><h3>'+esc(a.title)+'</h3><div class="meta">Mã '+esc(a.code)+' · '+a.count+' câu</div></div><div class="row-actions">'+button('Sửa đề gốc','edit-published-source','edit','secondary',a.code)+button('Ẩn','hide-published','trash','ghost',a.code)+button('Chia sẻ','share','arrow','primary',a.code)+'</div></div>').join('')+'</div>':
+   '<div class="section-title"><div><h2>'+(hostedStudio?'Bài giao trên trình duyệt này':'Bài giao đã tạo')+'</h2><p>Chia sẻ mã hoặc liên kết với học sinh.</p></div></div>'+
+   (!hostedStudio&&teacherData.length?'<div class="library-list">'+teacherData.map(assignmentRow).join('')+'</div>':hostedStudio&&hostedAssignments.length?'<div class="library-list">'+hostedAssignments.map(a=>'<div class="panel assignment-row"><div class="deck-icon">'+icon('layers')+'</div><div class="deck-info"><h3>'+esc(a.title)+'</h3><div class="meta">Mã '+esc(a.code)+' · '+a.count+' câu</div></div><div class="row-actions">'+button('Sửa đề gốc','edit-published-source','edit','secondary',a.code)+button('Cách xóa','assignment-delete-help','trash','ghost',a.code)+button('Chia sẻ','share','arrow','primary',a.code)+'</div></div>').join('')+'</div>':
    '<div class="panel empty"><h3>Chưa có bài giao</h3><p>Tạo bài giao để nhận mã học sinh.</p></div>');
   return;
  }
@@ -168,7 +172,6 @@ function publishDialog(id,initialMode='exam'){
  '<label class="field">Tên bài giao<input id="pub-title" value="'+esc(initial.title)+'"></label>'+
  '<label class="field">Hướng dẫn cho học sinh<textarea id="pub-description" rows="2" placeholder="Nhập hướng dẫn nếu cần"></textarea></label>'+
  '<label class="field">Khu vực học sinh<select id="pub-mode"><option value="exam" '+(initialMode==='exam'?'selected':'')+'>Thi / Kiểm tra</option><option value="practice" '+(initialMode==='practice'?'selected':'')+'>Ôn tập</option></select></label>'+
- (hostedStudio?'<label class="field">Lớp (tùy chọn)<select id="pub-class"><option value="">Chưa gắn lớp</option>'+studioData.classes.map(c=>'<option value="'+esc(c.id)+'">'+esc(c.name)+'</option>').join('')+'</select></label>':'')+
  '<label class="field">Thời gian làm bài<select id="pub-minutes">'+[0,5,10,15,20,30,45,60,90,120].map(n=>'<option value="'+n+'" '+(n===(initialMode==='practice'?0:30)?'selected':'')+'>'+(n?n+' phút':'Không giới hạn')+'</option>').join('')+'</select></label>'+
  '<label class="field">Hạn nộp (tùy chọn)<input id="pub-close" type="datetime-local"></label>'+
  '<label><input id="pub-shuffle" type="checkbox"> Đảo thứ tự câu hỏi</label><label><input id="pub-review" type="checkbox" checked> Cho học sinh xem đáp án sau khi nộp</label>', 'Tạo mã bài',async()=>{
@@ -176,7 +179,7 @@ function publishDialog(id,initialMode='exam'){
  if(!title){toast('Hãy nhập tên bài giao.');return;}
  if(close&&new Date(close).getTime()<=Date.now()){toast('Hạn nộp phải ở tương lai.');return;}
  const payload={title,description:$('pub-description').value,questions:d.questions,deck:d,mode:$('pub-mode').value,minutes:+$('pub-minutes').value,closesAt:close?new Date(close).toISOString():null,shuffle:$('pub-shuffle').checked,showReview:$('pub-review').checked};
- try{const a=await api('/api/assignments','POST',payload);if(hostedStudio)rememberPublished(a,d.id,$('pub-class')?.value);closeDialog();go('assignments');shareDialog(a.code);}
+ try{const a=await api('/api/assignments','POST',payload);if(hostedStudio)rememberPublished(a,d.id);closeDialog();go('assignments');shareDialog(a.code);}
  catch(e){toast(e.message);}
  });
  $('pub-deck').addEventListener('change',()=>{$('pub-title').value=getDeck($('pub-deck').value).title;});
@@ -367,6 +370,7 @@ document.addEventListener('click',async e=>{
   case 'publish-selected':if($('handoff-deck'))publishDialog($('handoff-deck').value);break;
   case 'edit-published-source':editPublishedSource(id);break;
   case 'hide-published':hidePublished(id);break;
+  case 'assignment-delete-help':assignmentDeleteHelp(id);break;
   case 'edit-assignment':editAssigned();break;
   case 'delete-assignment':deleteAssigned(id);break;
   case 'restore':restoreWorkspace();break;
