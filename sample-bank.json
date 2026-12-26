@@ -1,0 +1,561 @@
+[
+  {
+    "id": "b11-q1",
+    "lesson": 11,
+    "lessonTitle": "Bài 11: Đa phương tiện & Iframe",
+    "question": "Thẻ nào được sử dụng để chèn ảnh vào trang web?",
+    "options": [
+      "<img>",
+      "<picture>",
+      "<photo>",
+      "<image>"
+    ],
+    "answer": 0,
+    "note": "Thẻ <img> (image) dùng để nhúng hình ảnh vào trang web."
+  },
+  {
+    "id": "b11-q2",
+    "lesson": 11,
+    "lessonTitle": "Bài 11: Đa phương tiện & Iframe",
+    "question": "Thuộc tính nào của thẻ <img> là bắt buộc?",
+    "options": [
+      "alt",
+      "src",
+      "width",
+      "height"
+    ],
+    "answer": 1,
+    "note": "Thuộc tính src chỉ định đường dẫn đến tệp ảnh cần hiển thị."
+  },
+  {
+    "id": "b11-q3",
+    "lesson": 11,
+    "lessonTitle": "Bài 11: Đa phương tiện & Iframe",
+    "question": "Để thiết lập kích thước cho ảnh trong HTML, bạn nên sử dụng thuộc tính nào?",
+    "options": [
+      "size",
+      "dimension",
+      "width và height",
+      "scale"
+    ],
+    "answer": 2,
+    "note": "width và height dùng để đặt chiều rộng và chiều cao cho ảnh."
+  },
+  {
+    "id": "b11-q4",
+    "lesson": 11,
+    "lessonTitle": "Bài 11: Đa phương tiện & Iframe",
+    "question": "Thẻ nào được sử dụng để chèn video vào trang web?",
+    "options": [
+      "<audio>",
+      "<media>",
+      "<video>",
+      "<movie>"
+    ],
+    "answer": 2,
+    "note": "Thẻ <video> dùng để nhúng tệp video vào tài liệu HTML."
+  },
+  {
+    "id": "b11-q5",
+    "lesson": 11,
+    "lessonTitle": "Bài 11: Đa phương tiện & Iframe",
+    "question": "Thuộc tính nào không có trong thẻ <audio>?",
+    "options": [
+      "controls",
+      "autoplay",
+      "poster",
+      "src"
+    ],
+    "answer": 2,
+    "note": "poster là ảnh đại diện chỉ dành cho thẻ <video>, không có trong <audio>."
+  },
+  {
+    "id": "b11-q6",
+    "lesson": 11,
+    "lessonTitle": "Bài 11: Đa phương tiện & Iframe",
+    "question": "Thẻ nào được sử dụng để chèn âm thanh vào trang web?",
+    "options": [
+      "<music>",
+      "<audio>",
+      "<sound>",
+      "<track>"
+    ],
+    "answer": 1,
+    "note": "Thẻ <audio> dùng để chèn nội dung âm thanh vào trang web."
+  },
+  {
+    "id": "b11-q7",
+    "lesson": 11,
+    "lessonTitle": "Bài 11: Đa phương tiện & Iframe",
+    "question": "Khi chèn khung nội tuyến vào trang web, bạn nên sử dụng thẻ nào?",
+    "options": [
+      "<iframe>",
+      "<frame>",
+      "<embed>",
+      "<object>"
+    ],
+    "answer": 0,
+    "note": "Thẻ <iframe> (inline frame) dùng để tạo khung nội tuyến nhúng trang web khác."
+  },
+  {
+    "id": "b11-q8",
+    "lesson": 11,
+    "lessonTitle": "Bài 11: Đa phương tiện & Iframe",
+    "question": "Thuộc tính nào của thẻ <iframe> không đúng?",
+    "options": [
+      "src",
+      "width",
+      "height",
+      "alt"
+    ],
+    "answer": 3,
+    "note": "alt dùng cho thẻ <img>, không phải thuộc tính của <iframe>."
+  },
+  {
+    "id": "b11-q9",
+    "lesson": 11,
+    "lessonTitle": "Bài 11: Đa phương tiện & Iframe",
+    "question": "Để video tự động phát khi trang web được mở, bạn cần sử dụng thuộc tính nào trong thẻ <video>?",
+    "options": [
+      "controls",
+      "poster",
+      "autoplay",
+      "loop"
+    ],
+    "answer": 2,
+    "note": "autoplay giúp video tự động phát khi trang tải xong."
+  },
+  {
+    "id": "b11-q10",
+    "lesson": 11,
+    "lessonTitle": "Bài 11: Đa phương tiện & Iframe",
+    "question": "Khi chèn liên kết đến trang web khác vào khung nội tuyến bằng thẻ <iframe>, thuộc tính nào được sử dụng để xác định nội dung hiển thị?",
+    "options": [
+      "src",
+      "link",
+      "ref",
+      "url"
+    ],
+    "answer": 0,
+    "note": "Thuộc tính src xác định URL của trang web được hiển thị trong <iframe>."
+  },
+  {
+    "id": "b12-q1",
+    "lesson": 12,
+    "lessonTitle": "Bài 12: Tạo biểu mẫu",
+    "question": "Thẻ nào được sử dụng để tạo biểu mẫu trên web?",
+    "options": [
+      "<input>",
+      "<label>",
+      "<form>",
+      "<select>"
+    ],
+    "answer": 2,
+    "note": "Thẻ <form> bao bọc toàn bộ các phần tử nhập liệu của biểu mẫu."
+  },
+  {
+    "id": "b12-q2",
+    "lesson": 12,
+    "lessonTitle": "Bài 12: Tạo biểu mẫu",
+    "question": "Thuộc tính nào của thẻ <input> được sử dụng để xác định loại dữ liệu mà phần tử input chứa?",
+    "options": [
+      "id",
+      "name",
+      "type",
+      "value"
+    ],
+    "answer": 2,
+    "note": "type xác định kiểu điều khiển nhập liệu như text, number, radio, checkbox..."
+  },
+  {
+    "id": "b12-q3",
+    "lesson": 12,
+    "lessonTitle": "Bài 12: Tạo biểu mẫu",
+    "question": "Thẻ nào được sử dụng để nhóm các phần tử có liên quan trong biểu mẫu?",
+    "options": [
+      "<fieldset>",
+      "<legend>",
+      "<label>"
+    ],
+    "answer": 0,
+    "note": "<fieldset> dùng để nhóm các điều khiển liên quan trong một biểu mẫu (theo file gốc có 3 phương án A, B, C)."
+  },
+  {
+    "id": "b12-q4",
+    "lesson": 12,
+    "lessonTitle": "Bài 12: Tạo biểu mẫu",
+    "question": "Thẻ <label> thường được sử dụng để:",
+    "options": [
+      "Nhập dữ liệu",
+      "Nhóm phần tử",
+      "Định nghĩa nhãn cho phần tử input",
+      "Hiển thị các lựa chọn"
+    ],
+    "answer": 2,
+    "note": "<label> định nghĩa nhãn mô tả cho các phần tử như <input>."
+  },
+  {
+    "id": "b12-q5",
+    "lesson": 12,
+    "lessonTitle": "Bài 12: Tạo biểu mẫu",
+    "question": "Để tạo một danh sách thả xuống cho phép người dùng chọn một trong các lựa chọn, thẻ nào được sử dụng?",
+    "options": [
+      "<input>",
+      "<label>",
+      "<select>",
+      "<textarea>"
+    ],
+    "answer": 2,
+    "note": "Thẻ <select> kết hợp với các thẻ <option> để tạo danh sách thả xuống."
+  },
+  {
+    "id": "b12-q6",
+    "lesson": 12,
+    "lessonTitle": "Bài 12: Tạo biểu mẫu",
+    "question": "Khi sử dụng thẻ <input> với type=\"radio\", mục đích của nó là để:",
+    "options": [
+      "Cho phép chọn nhiều tùy chọn",
+      "Cho phép chọn một tùy chọn duy nhất trong một nhóm",
+      "Nhập dữ liệu dạng chữ",
+      "Nhập dữ liệu dạng số"
+    ],
+    "answer": 1,
+    "note": "Nút radio cho phép người dùng chọn duy nhất 1 phương án trong cùng một nhóm (cùng thuộc tính name)."
+  },
+  {
+    "id": "b12-q7",
+    "lesson": 12,
+    "lessonTitle": "Bài 12: Tạo biểu mẫu",
+    "question": "Để tạo một trường nhập dữ liệu cho số, thẻ <input> nên sử dụng thuộc tính nào?",
+    "options": [
+      "type=\"text\"",
+      "type=\"number\"",
+      "type=\"date\"",
+      "type=\"checkbox\""
+    ],
+    "answer": 1,
+    "note": "type=\"number\" tạo ô nhập liệu chuyên dụng cho giá trị số."
+  },
+  {
+    "id": "b12-q8",
+    "lesson": 12,
+    "lessonTitle": "Bài 12: Tạo biểu mẫu",
+    "question": "Thẻ nào không hỗ trợ thuộc tính width và height?",
+    "options": [
+      "<video>",
+      "<audio>",
+      "<img>",
+      "<iframe>"
+    ],
+    "answer": 1,
+    "note": "Thẻ <audio> không có khung hình hiển thị nên không hỗ trợ width và height."
+  },
+  {
+    "id": "b12-q9",
+    "lesson": 12,
+    "lessonTitle": "Bài 12: Tạo biểu mẫu",
+    "question": "Thuộc tính nào của thẻ <input> không phải là thuộc tính chính để xác định dữ liệu nhập vào?",
+    "options": [
+      "id",
+      "name",
+      "type",
+      "value"
+    ],
+    "answer": 0,
+    "note": "id chỉ dùng để định danh phần tử trong HTML/CSS/JS, không trực tiếp xác định dữ liệu gửi đi của biểu mẫu."
+  },
+  {
+    "id": "b12-q10",
+    "lesson": 12,
+    "lessonTitle": "Bài 12: Tạo biểu mẫu",
+    "question": "Để tạo một nút gửi thông tin trong biểu mẫu, thẻ <input> nên sử dụng thuộc tính nào?",
+    "options": [
+      "type=\"text\"",
+      "type=\"submit\"",
+      "type=\"button\"",
+      "type=\"reset\""
+    ],
+    "answer": 1,
+    "note": "type=\"submit\" tạo nút gửi dữ liệu biểu mẫu lên máy chủ."
+  },
+  {
+    "id": "b13-q1",
+    "lesson": 13,
+    "lessonTitle": "Bài 13: Khái niệm, vai trò CSS",
+    "question": "CSS viết tắt của từ nào trong tiếng Anh?",
+    "options": [
+      "Cascading Style Sheets",
+      "Cascading Script Sheets",
+      "Color Style Sheets",
+      "Cascading Style Systems"
+    ],
+    "answer": 0,
+    "note": "CSS là viết tắt của Cascading Style Sheets."
+  },
+  {
+    "id": "b13-q2",
+    "lesson": 13,
+    "lessonTitle": "Bài 13: Khái niệm, vai trò CSS",
+    "question": "Trong cấu trúc CSS, phần nào xác định các thẻ HTML nào sẽ được áp dụng định dạng?",
+    "options": [
+      "Vùng mô tả",
+      "Thuộc tính",
+      "Bộ chọn",
+      "Giá trị"
+    ],
+    "answer": 2,
+    "note": "Bộ chọn (selector) xác định phần tử HTML nào sẽ chịu ảnh hưởng của quy định CSS."
+  },
+  {
+    "id": "b13-q3",
+    "lesson": 13,
+    "lessonTitle": "Bài 13: Khái niệm, vai trò CSS",
+    "question": "Đoạn mã nào sau đây là ví dụ về CSS với nhiều quy định trong vùng mô tả?",
+    "options": [
+      "h1 {color: red;}",
+      "p {text-indent: 15px; color: blue;}",
+      "div {background: yellow;}",
+      "a {font-size: 14px;}"
+    ],
+    "answer": 1,
+    "note": "Phương án B có 2 quy định (text-indent và color) ngăn cách bằng dấu chấm phẩy."
+  },
+  {
+    "id": "b13-q4",
+    "lesson": 13,
+    "lessonTitle": "Bài 13: Khái niệm, vai trò CSS",
+    "question": "Cách nào không phải là một cách thiết lập CSS?",
+    "options": [
+      "CSS trong",
+      "CSS ngoài",
+      "CSS nội tuyến",
+      "CSS tích hợp"
+    ],
+    "answer": 3,
+    "note": "Có 3 cách thiết lập CSS: CSS trong (internal), CSS ngoài (external) và CSS nội tuyến (inline)."
+  },
+  {
+    "id": "b13-q5",
+    "lesson": 13,
+    "lessonTitle": "Bài 13: Khái niệm, vai trò CSS",
+    "question": "Để kết nối tệp CSS với tệp HTML, bạn có thể sử dụng thẻ nào trong phần <head>?",
+    "options": [
+      "<script>",
+      "<style>",
+      "<link>",
+      "<import>"
+    ],
+    "answer": 2,
+    "note": "Dùng <link rel=\"stylesheet\" href=\"...\"> trong phần <head> để liên kết tệp CSS ngoài."
+  },
+  {
+    "id": "b13-q6",
+    "lesson": 13,
+    "lessonTitle": "Bài 13: Khái niệm, vai trò CSS",
+    "question": "Cấu trúc của một mẫu định dạng CSS đơn giản nhất bao gồm phần nào?",
+    "options": [
+      "Chỉ bộ chọn",
+      "Chỉ vùng mô tả",
+      "Bộ chọn và vùng mô tả",
+      "Bộ chọn, vùng mô tả và thuộc tính"
+    ],
+    "answer": 2,
+    "note": "Mẫu định dạng CSS gồm 2 phần chính: Bộ chọn và vùng mô tả (đặt trong cặp ngoặc nhọn { })."
+  },
+  {
+    "id": "b13-q7",
+    "lesson": 13,
+    "lessonTitle": "Bài 13: Khái niệm, vai trò CSS",
+    "question": "Cách nào cho phép định dạng CSS trực tiếp trong các phần tử HTML?",
+    "options": [
+      "CSS trong",
+      "CSS ngoài",
+      "CSS nội tuyến",
+      "CSS liên kết"
+    ],
+    "answer": 2,
+    "note": "CSS nội tuyến (inline CSS) viết trực tiếp bằng thuộc tính style=\"...\" trong thẻ HTML."
+  },
+  {
+    "id": "b13-q8",
+    "lesson": 13,
+    "lessonTitle": "Bài 13: Khái niệm, vai trò CSS",
+    "question": "Nếu bạn muốn định dạng tất cả các thẻ <h1>, <h2>, và <h3> cùng một lúc, bạn nên viết CSS như thế nào?",
+    "options": [
+      "h1 h2 h3 {color: red;}",
+      "h1, h2, h3 {color: red;}",
+      "h1 h2, h3 {color: red;}",
+      "h1 h2 h3 {color: red;}"
+    ],
+    "answer": 1,
+    "note": "Để định dạng đồng thời nhiều thẻ, ta ngăn cách tên các thẻ bằng dấu phẩy: h1, h2, h3 {color: red;}."
+  },
+  {
+    "id": "b13-q9",
+    "lesson": 13,
+    "lessonTitle": "Bài 13: Khái niệm, vai trò CSS",
+    "question": "Mẫu định dạng nào dưới đây là CSS nội tuyến?",
+    "options": [
+      "<style> p {color: green;} </style>",
+      "<link rel=\"stylesheet\" href=\"styles.css\">",
+      "<p style=\"color: green;\">Text</p>",
+      "h1 {color: green;}"
+    ],
+    "answer": 2,
+    "note": "CSS nội tuyến sử dụng thuộc tính style trực tiếp trên thẻ mở của phần tử HTML."
+  },
+  {
+    "id": "b13-q10",
+    "lesson": 13,
+    "lessonTitle": "Bài 13: Khái niệm, vai trò CSS",
+    "question": "Tại sao việc sử dụng CSS có lợi hơn việc định dạng HTML trực tiếp?",
+    "options": [
+      "CSS không cần phải viết mã",
+      "CSS giúp tách nội dung và định dạng, giảm công việc và tăng tính đồng nhất",
+      "CSS làm cho trang web không cần thiết phải định dạng",
+      "CSS không hỗ trợ đa dạng kiểu định dạng"
+    ],
+    "answer": 1,
+    "note": "CSS giúp tách riêng cấu trúc nội dung (HTML) và định dạng giao diện, dễ bảo trì và đồng bộ."
+  },
+  {
+    "id": "b14-q1",
+    "lesson": 14,
+    "lessonTitle": "Bài 14: Định dạng văn bản CSS",
+    "question": "CSS có thể định dạng phông chữ như thế nào?",
+    "options": [
+      "font-family",
+      "font-size",
+      "font-weight",
+      "font-family, font-size, font-weight"
+    ],
+    "answer": 3,
+    "note": "Cả 3 thuộc tính font-family (kiểu phông), font-size (cỡ chữ), font-weight (độ đậm) đều dùng để định dạng phông chữ."
+  },
+  {
+    "id": "b14-q2",
+    "lesson": 14,
+    "lessonTitle": "Bài 14: Định dạng văn bản CSS",
+    "question": "Định dạng nào sau đây được sử dụng để thiết lập màu chữ trong CSS?",
+    "options": [
+      "color",
+      "font-color",
+      "text-color",
+      "background-color"
+    ],
+    "answer": 0,
+    "note": "Thuộc tính color thiết lập màu chữ trong CSS."
+  },
+  {
+    "id": "b14-q3",
+    "lesson": 14,
+    "lessonTitle": "Bài 14: Định dạng văn bản CSS",
+    "question": "Trong CSS, thuộc tính line-height dùng để:",
+    "options": [
+      "Định nghĩa chiều cao của phần tử",
+      "Thiết lập khoảng cách giữa các dòng văn bản",
+      "Định nghĩa độ rộng của chữ",
+      "Thiết lập khoảng cách giữa các ký tự"
+    ],
+    "answer": 1,
+    "note": "line-height xác định chiều cao dòng / khoảng cách giữa các dòng văn bản."
+  },
+  {
+    "id": "b14-q4",
+    "lesson": 14,
+    "lessonTitle": "Bài 14: Định dạng văn bản CSS",
+    "question": "Để căn lề dòng đầu tiên của đoạn văn bản trong CSS, ta dùng thuộc tính nào?",
+    "options": [
+      "text-align",
+      "margin",
+      "text-indent",
+      "padding"
+    ],
+    "answer": 2,
+    "note": "text-indent dùng để thụt lề dòng đầu tiên của đoạn văn bản."
+  },
+  {
+    "id": "b14-q5",
+    "lesson": 14,
+    "lessonTitle": "Bài 14: Định dạng văn bản CSS",
+    "question": "Tính kế thừa trong CSS có nghĩa là gì?",
+    "options": [
+      "Một thuộc tính chỉ áp dụng cho một phần tử cụ thể",
+      "Một thuộc tính CSS áp dụng cho phần tử cha cũng được áp dụng cho các phần tử con, cháu",
+      "CSS chỉ áp dụng cho phần tử cuối cùng trong cây DOM",
+      "Không có sự kế thừa trong CSS"
+    ],
+    "answer": 1,
+    "note": "Nhiều thuộc tính CSS (đặc biệt là định dạng văn bản) áp dụng cho thẻ cha sẽ được kế thừa xuống các thẻ con, cháu."
+  },
+  {
+    "id": "b14-q6",
+    "lesson": 14,
+    "lessonTitle": "Bài 14: Định dạng văn bản CSS",
+    "question": "Trong CSS, thuộc tính text-align: center; dùng để:",
+    "options": [
+      "Căn lề trái cho văn bản",
+      "Căn lề phải cho văn bản",
+      "Căn giữa văn bản",
+      "Căn đều hai bên văn bản"
+    ],
+    "answer": 2,
+    "note": "text-align: center; dùng để căn giữa văn bản theo chiều ngang."
+  },
+  {
+    "id": "b14-q7",
+    "lesson": 14,
+    "lessonTitle": "Bài 14: Định dạng văn bản CSS",
+    "question": "Ký hiệu * trong CSS có nghĩa là gì?",
+    "options": [
+      "Áp dụng cho các phần tử đặc biệt",
+      "Áp dụng cho tất cả các phần tử HTML",
+      "Chỉ áp dụng cho phần tử cha",
+      "Không có ý nghĩa gì trong CSS"
+    ],
+    "answer": 1,
+    "note": "Ký hiệu bộ chọn toàn cục (*) trong CSS áp dụng cho tất cả các phần tử HTML."
+  },
+  {
+    "id": "b14-q8",
+    "lesson": 14,
+    "lessonTitle": "Bài 14: Định dạng văn bản CSS",
+    "question": "Thuộc tính nào có ưu tiên cao nhất trong CSS khi được sử dụng cùng với !important?",
+    "options": [
+      "color",
+      "font-size",
+      "margin",
+      "Tất cả các thuộc tính với !important"
+    ],
+    "answer": 3,
+    "note": "Mọi thuộc tính CSS có gắn !important đều được ưu tiên cao nhất."
+  },
+  {
+    "id": "b14-q9",
+    "lesson": 14,
+    "lessonTitle": "Bài 14: Định dạng văn bản CSS",
+    "question": "Phần tử nào sau đây không phải là loại phông chữ trong CSS?",
+    "options": [
+      "Serif",
+      "Sans-serif",
+      "Monospace",
+      "Symbolic"
+    ],
+    "answer": 3,
+    "note": "Các họ phông chữ cơ bản trong CSS gồm Serif, Sans-serif, Monospace, Cursive, Fantasy."
+  },
+  {
+    "id": "b14-q10",
+    "lesson": 14,
+    "lessonTitle": "Bài 14: Định dạng văn bản CSS",
+    "question": "Để thiết lập chiều cao dòng bằng 150% của chiều cao dòng phần tử cha, ta sử dụng:",
+    "options": [
+      "line-height: 150%;",
+      "line-height: 1.5;",
+      "line-height: 150px;",
+      "line-height: 150%; line-height: 1.5;"
+    ],
+    "answer": 1,
+    "note": "Đơn vị phần trăm (%) trong thuộc tính line-height tính toán chiều cao dòng dựa trên tỷ lệ phần trăm so với cỡ chữ / chiều cao dòng của chính nó hoặc được kế thừa từ phần tử cha (theo đúng nguyên văn kiến thức sách giáo khoa Tin học 12)."
+  }
+]

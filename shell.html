@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#20233d"><title>QuizFlow · Không gian đề thi</title>
+<style>
+/* CSS_SLOT */
+</style>
+</head>
+<body>
+<div class="app-shell">
+  <aside class="sidebar" id="sidebar"></aside>
+  <div class="workspace">
+    <header class="topbar" id="topbar"></header>
+    <main id="main" tabindex="-1"></main>
+  </div>
+</div>
+<input id="file-input" type="file" accept=".docx,.pdf,.txt,.md" hidden>
+<dialog id="dialog"><div id="dialog-body"></div></dialog>
+<div id="toast" role="status" aria-live="polite"></div>
+<script>/* LIBS_SLOT */</script>
+<script>/* DATA_SLOT */</script>
+<script>/* QUESTIONS_SLOT */</script>
+<script>/* BILLING_SLOT */</script>
+<script>/* ENGINE_SLOT */</script>
+<script>/* APP_SLOT */</script>
+</body></html>

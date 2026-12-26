@@ -1,9 +1,10 @@
 (function(root,factory){
- if(typeof module==='object'&&module.exports)module.exports=factory(require('./questions.js'));else root.QuizFlowEngine=factory(root.QuizQuestions);
-})(typeof globalThis!=='undefined'?globalThis:this,function(Q){
+ if(typeof module==='object'&&module.exports)module.exports=factory(require('./questions.js'),require('./billing.js'));else root.QuizFlowEngine=factory(root.QuizQuestions,root.QuizFlowBilling);
+})(typeof globalThis!=='undefined'?globalThis:this,function(Q,B){
  'use strict';
- return function createEngine(db,makeId){
+ return function createEngine(db,makeId,billingConfig={}){
   db.assignments??=[];db.attempts??=[];db.workspace??=null;
+  const billing=B.createBilling(db,makeId,billingConfig);
   const fail=(message,status=400)=>{const e=Error(message);e.status=status;throw e;};
   const text=(s,max=500)=>String(s??'').trim().slice(0,max);
   const publicAssignment=a=>({code:a.code,title:a.title,description:a.description,minutes:a.minutes,count:a.questions.length,closesAt:a.closesAt,showReview:a.showReview,mode:a.mode||'exam'});
@@ -34,7 +35,21 @@
    const parts=path.split('/').filter(Boolean);
    if(path==='/api/workspace'){
     if(method==='GET')return db.workspace;
-    if(method==='PUT'){db.workspace={decks:Array.isArray(body.decks)?body.decks:[],history:Array.isArray(body.history)?body.history:[]};return {ok:true};}
+    if(method==='PUT'){
+     const decks=Array.isArray(body.decks)?body.decks:[];const allowance=billing.recordDecks(decks);
+     db.workspace={decks,history:Array.isArray(body.history)?body.history:[]};return {ok:true,allowance};
+    }
+    if(method==='POST'){
+     if(body.action==='deck.create'){
+      const deck=body.deck;
+      if(!deck||typeof deck.id!=='string')fail('Bộ đề không hợp lệ.');
+      const workspace=db.workspace||{decks:[],history:[]};
+      if(workspace.decks.some(d=>d.id===deck.id))fail('Bộ đề đã tồn tại.');
+      const allowance=billing.recordDecks([deck]);workspace.decks.unshift(deck);db.workspace=workspace;
+      return {ok:true,allowance};
+     }
+     return billing.operation(body);
+    }
    }
    if(path==='/api/assignments'&&method==='GET')return db.assignments.map(summary);
    if(path==='/api/assignments'&&method==='POST'){

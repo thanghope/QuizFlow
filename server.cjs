@@ -4,12 +4,13 @@ const path=require('path');
 const os=require('os');
 const crypto=require('crypto');
 const createEngine=require('./engine.js');
+const loadBillingConfig=require('./billing-config.cjs');
 const port=Number(process.env.PORT||3000);
 const dir=__dirname, dataDir=path.join(dir,'data'), dataFile=path.join(dataDir,'quizflow.json');
 fs.mkdirSync(dataDir,{recursive:true});
 let db={};
 if(fs.existsSync(dataFile))db=JSON.parse(fs.readFileSync(dataFile,'utf8'));
-const dispatch=createEngine(db,()=>crypto.randomBytes(24).toString('hex'));
+const dispatch=createEngine(db,()=>crypto.randomBytes(24).toString('hex'),loadBillingConfig(dir));
 const teacherKey=crypto.randomBytes(24).toString('hex');
 function save(){
  const temp=dataFile+'.tmp';fs.writeFileSync(temp,JSON.stringify(db,null,2),'utf8');fs.renameSync(temp,dataFile);
@@ -34,7 +35,7 @@ function readBody(req){return new Promise((resolve,reject)=>{
 const server=http.createServer(async(req,res)=>{
  try{
   const url=new URL(req.url,'http://localhost'),p=url.pathname;
-  if(p==='/'&&req.method==='GET'){send(res,200,fs.readFileSync(path.join(dir,'QuizFlow.html')),'text/html; charset=utf-8');return;}
+  if((p==='/'||p==='/vip')&&req.method==='GET'){send(res,200,fs.readFileSync(path.join(dir,'QuizFlow.html')),'text/html; charset=utf-8');return;}
   if(p==='/api/status'){send(res,200,{app:'QuizFlow',online:true});return;}
   if(p.startsWith('/api/')){
    const teacher=p==='/api/workspace'||p==='/api/connection'||p.startsWith('/api/assignments');
@@ -45,7 +46,7 @@ const server=http.createServer(async(req,res)=>{
    save();send(res,200,result);return;
   }
   send(res,404,{error:'Không tìm thấy trang.'});
- }catch(e){send(res,e.status||400,{error:e.message||'Không thể xử lý yêu cầu.'});}
+ }catch(e){send(res,e.status||400,{error:e.message||'Không thể xử lý yêu cầu.',remainingToday:e.remainingToday,resetAt:e.resetAt});}
 });
 server.listen(port,'0.0.0.0',()=>{
  console.log('\nQuizFlow đang chạy. Giữ cửa sổ này mở khi học sinh làm bài.\n');

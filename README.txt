@@ -23,3 +23,5 @@ Khi dán hoặc nhập văn bản, có thể ghi “Câu 1. [Trả lời ngắn]
 QuizFlow.html cũng có thể mở trực tiếp để nhập đề và dùng thử trên cùng trình duyệt. Để giao bài cho thiết bị khác, hãy chạy máy chủ như hướng dẫn trên.
 
 Để chuyển đề từ bản HTML sang máy chủ, vào Thư viện đề và chọn Sao lưu. Mở trang giáo viên của máy chủ, vào Thư viện đề và chọn Khôi phục tệp JSON vừa lưu.
+
+Gói VIP, hạn mức và cấu hình VietQR được mô tả trong VIP-GUIDE.md. Sao chép .env.example thành .env để cấu hình giá và tài khoản nhận. Hệ thống hiện có một chủ không gian giáo viên.
