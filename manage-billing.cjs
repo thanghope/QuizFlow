@@ -7,6 +7,14 @@ const id=()=>crypto.randomBytes(16).toString('hex');
 function requireEmail(email){if(!email||!email.includes('@'))throw Error('Cần --email hợp lệ.');return email.trim().toLowerCase();}
 function operate(db){
  const billing=createBilling(db,id,config);
+ if(command==='vip'){
+  const days=Number(opts.days||30);
+  if(!Number.isSafeInteger(days)||days<1||days>3650)throw Error('--days phải từ 1 đến 3650.');
+  const current=billing.get(),user=db.users.find(u=>u.id===current.user.id);
+  const now=Date.now(),previous=current.plan==='vip'?Date.parse(current.vipExpiresAt):now;
+  user.plan='vip';user.vipExpiresAt=new Date(previous+days*86400000).toISOString();
+  return {plan:user.plan,vipExpiresAt:user.vipExpiresAt};
+ }
  if(command==='user'){
   const email=requireEmail(opts.email);
   if(db.users.some(u=>u.email?.toLowerCase()===email))throw Error('Email đã tồn tại.');
@@ -27,7 +35,7 @@ function operate(db){
   const u=db.users.find(x=>x.id===db.workspaceOwnerId);if(opts.email)u.email=requireEmail(opts.email);return u;
  }
  if(command==='confirm'){if(!opts.id)throw Error('Cần --id mã đơn.');return billing.confirmOrder(opts.id);}
- throw Error('Lệnh: user --email EMAIL, owner --id ID, hoặc confirm --id ORDER_ID.');
+ throw Error('Lệnh: vip --days 30, user --email EMAIL, owner --id ID, hoặc confirm --id ORDER_ID.');
 }
 (async()=>{
  if(config.databaseUrl){

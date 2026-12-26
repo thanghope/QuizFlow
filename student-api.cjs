@@ -40,3 +40,12 @@ async function publishRequest(req,res){
  }catch(e){res.status(e.status||400).json({error:e.message||'Không tạo được bài giao.',remainingToday:e.remainingToday,resetAt:e.resetAt});}
 }
 module.exports.publishRequest=publishRequest;
+async function planRequest(req,res){
+ res.setHeader('Cache-Control','no-store');
+ if(req.method!=='GET'){res.status(405).json({error:'Chỉ hỗ trợ GET.'});return;}
+ try{
+  const plan=await getStore().run(state=>createEngine(state,makeId,config)('POST','/api/workspace',{action:'billing.get'}));
+  res.status(200).json({plan:plan.plan,vipExpiresAt:plan.vipExpiresAt,remainingToday:plan.remainingToday,createdToday:plan.createdToday,resetAt:plan.resetAt});
+ }catch(e){res.status(e.status||500).json({error:'Chưa tải được gói sử dụng.'});}
+}
+module.exports.planRequest=planRequest;

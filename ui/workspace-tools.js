@@ -18,7 +18,7 @@ function toolCard(label,desc,ic,screen){
 }
 function studioDashboard(){
  $('main').innerHTML=head('Không gian giáo viên','Màn hình chính','Quản lý đề và giao bài cho học sinh.',button('Tạo đề thủ công','manual','plus','primary'))+
-  (!hostedStudio?quotaBanner():'')+
+  quotaBanner()+
   (getRecovery()?'<div class="notice recovery-banner"><span><strong>Có đề đang soạn chưa lưu</strong> · '+esc(getRecovery().title)+'</span><div>'+button('Tiếp tục sửa','recover-draft','edit','secondary')+button('Bỏ','discard-recovery','close','ghost')+'</div></div>':'')+
   '<div class="studio-search"><form id="studio-search-form"><label class="field">Tìm đề<input id="studio-search-input" placeholder="Nhập tên đề…"></label><button class="btn primary" type="submit">Tìm kiếm</button></form></div>'+
   '<div class="studio-cards">'+[

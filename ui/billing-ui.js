@@ -2,8 +2,15 @@ let billingInfo=null,billingLoading=null,deckSaving=false;
 const money=n=>new Intl.NumberFormat('vi-VN',{style:'currency',currency:'VND',maximumFractionDigits:0}).format(n);
 const dateVN=s=>s?new Date(s).toLocaleString('vi-VN',{timeZone:'Asia/Ho_Chi_Minh'}):'—';
 async function loadBilling(){
- if(studentRoute||hostedStudio)return;
+ if(studentRoute)return;
  if(billingLoading)return billingLoading;
+ if(hostedStudio){
+  billingLoading=fetch('/api/plan').then(async r=>{
+   if(!r.ok)throw Error('Chưa tải được gói.');billingInfo=await r.json();
+   if(['overview','vip'].includes(screen))render();
+  }).catch(()=>{}).finally(()=>{billingLoading=null;});
+  return billingLoading;
+ }
  billingLoading=api('/api/workspace','POST',{action:'billing.get'}).then(b=>{
   billingInfo=b;if(!isStudentScreen())nav();
   if($('editor-quota'))$('editor-quota').innerHTML=quotaBanner();
@@ -16,7 +23,6 @@ function quotaLabel(){
  return billingInfo.plan==='vip'?'VIP · Không giới hạn':'Free · Còn '+billingInfo.remainingToday+'/5 đề hôm nay';
 }
 function quotaBanner(){
- if(hostedStudio)return '<div class="notice">Bản soạn được lưu trong trình duyệt này. Tải tệp đề để chuyển sang máy giáo viên và giao bài.</div>';
  if(!billingInfo)return '';
  return '<div class="quota-banner"><div><strong>'+esc(quotaLabel())+'</strong><p class="muted small">'+
  (billingInfo.plan==='vip'?'Hết hạn '+esc(dateVN(billingInfo.vipExpiresAt)):'Làm mới lúc 00:00 ngày mai theo giờ Việt Nam.')+'</p></div>'+button('Xem gói VIP','open-vip','spark','secondary')+'</div>';
@@ -24,6 +30,11 @@ function quotaBanner(){
 function renderVip(){
  if(!billingInfo){$('main').innerHTML='<div class="panel empty">Đang tải thông tin gói…</div>';return;}
  const b=billingInfo;
+ if(hostedStudio){
+  $('main').innerHTML=head('Gói sử dụng','Gói QuizFlow','Gói hiện tại của không gian dùng chung.')+quotaBanner()+
+   '<div class="panel"><h2>'+(b.plan==='vip'?'QuizFlow VIP':'Miễn phí')+'</h2><p>'+(b.plan==='vip'?'Tạo đề không giới hạn trong thời hạn VIP.':'Tối đa 5 đề mới mỗi ngày khi giao bài lên máy chủ.')+'</p></div>';
+  return;
+ }
  $('main').innerHTML=head('Gói sử dụng','Nâng cấp QuizFlow VIP','Xem hạn mức hiện tại và lịch sử đơn hàng của không gian giáo viên.')+
  quotaBanner()+
  '<div class="plan-grid"><section class="panel plan-card"><div class="tag">Free</div><h2>Miễn phí</h2><div class="plan-price">0 ₫</div><p>5 bộ đề mỗi ngày</p><p class="muted small">Hạn mức làm mới lúc 00:00 giờ Việt Nam.</p></section>'+
