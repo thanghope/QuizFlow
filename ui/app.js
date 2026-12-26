@@ -265,7 +265,7 @@ function deckRow(d,full=false){
  const ready=deckReady(d);
  const modeButton=(label,mode)=>button(label,'start-mode','play','secondary',d.id).replace('data-action="start-mode"','data-action="start-mode" data-mode="'+mode+'"');
  return '<div class="panel deck-row"><div class="deck-icon">'+icon('file')+'</div><div class="deck-info"><h3>'+esc(d.title)+'</h3><div class="meta"><span class="tag '+(ready?'':'warn')+'">'+(ready?esc(d.source||'Đề'):'Bản nháp')+'</span><span>'+d.questions.length+' câu hỏi</span>'+(ready?'':'<span class="inline-warning">! '+d.questions.filter(q=>!Q.complete(q)).length+' câu cần sửa</span>')+'</div></div><div class="row-actions">'+
- (ready?(full?(hostedStudio?button('Tải tệp đề','export-deck','file','primary',d.id):button('Giao bài','publish-deck','layers','primary',d.id))+modeButton('Ôn tập','practice')+modeButton('Thi','exam'):button('Làm bài','setup','play','primary',d.id)):'')+
+ (ready?(full?button('Giao bài','publish-deck','layers','primary',d.id)+modeButton('Ôn tập','practice')+modeButton('Thi','exam'):button('Làm bài','setup','play','primary',d.id)):'')+
  (full&&d.id!=='sample'?button('Sửa','edit-deck','edit','ghost',d.id)+'<button class="icon-btn" data-action="delete-deck" data-id="'+esc(d.id)+'" aria-label="Xóa đề">'+icon('trash')+'</button>':'')+'</div></div>';
 }
 function blankQuestion(){return Q.blank();}

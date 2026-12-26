@@ -16,3 +16,27 @@ async function studentRequest(req,res,path){
  }catch(e){res.status(e.status||500).json({error:e.message||'Không xử lý được yêu cầu.'});}
 }
 module.exports={studentRequest};
+async function publishRequest(req,res){
+ res.setHeader('Cache-Control','no-store');
+ if(req.method!=='POST'){res.status(405).json({error:'Chỉ hỗ trợ POST.'});return;}
+ try{
+  const body=typeof req.body==='string'?JSON.parse(req.body||'{}'):(req.body||{});
+  const deck=body.deck;
+  if(!deck||typeof deck.id!=='string'||!deck.id||deck.id.length>100||typeof deck.title!=='string'||!deck.title.trim()){
+   res.status(400).json({error:'Đề chưa hợp lệ.'});return;
+  }
+  const result=await getStore().run(state=>{
+   const dispatch=createEngine(state,makeId,config);
+   const assignment=dispatch('POST','/api/assignments',body);
+   if(!state.workspace?.decks?.some(d=>d.id===deck.id)){
+    dispatch('POST','/api/workspace',{action:'deck.create',deck:{
+     id:deck.id,title:deck.title.trim().slice(0,200),source:String(deck.source||'Soạn trên web').slice(0,200),
+     questions:body.questions,date:new Date().toISOString()
+    }});
+   }
+   return assignment;
+  });
+  res.status(200).json(result);
+ }catch(e){res.status(e.status||400).json({error:e.message||'Không tạo được bài giao.',remainingToday:e.remainingToday,resetAt:e.resetAt});}
+}
+module.exports.publishRequest=publishRequest;

@@ -6,10 +6,22 @@ let studentRoute=params.get('portal')==='student';
 const localPortalKey='quizflow_portal_v1';
 let localDB={};
 try{localDB=JSON.parse(localStorage.getItem(localPortalKey)||'{}')||{};}catch(e){}
+const publishedKey='quizflow_published_v1';
+let hostedAssignments=[];
+try{const saved=JSON.parse(localStorage.getItem(publishedKey)||'[]');if(Array.isArray(saved))hostedAssignments=saved;}catch(e){}
+function rememberPublished(a){
+ hostedAssignments=[a,...hostedAssignments.filter(x=>x.code!==a.code)].slice(0,200);
+ try{localStorage.setItem(publishedKey,JSON.stringify(hostedAssignments));}catch(e){}
+}
 const makeLocalId=()=>{const b=new Uint8Array(24);if(window.crypto?.getRandomValues)crypto.getRandomValues(b);else for(let i=0;i<b.length;i++)b[i]=Math.floor(Math.random()*256);return Array.from(b,n=>n.toString(16).padStart(2,'0')).join('');};
 const localEngine=QuizFlowEngine(localDB,makeLocalId);
 function isStudentScreen(){return ['student','student-ready','student-quiz','student-result'].includes(screen);}
 async function api(path,method='GET',body){
+ if(hostedStudio&&path==='/api/assignments'&&method==='POST'){
+  const res=await fetch('/api/publish',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});
+  const data=await res.json();if(!res.ok)throw Object.assign(Error(data.error||'Không tạo được bài giao.'),{status:res.status,remainingToday:data.remainingToday,resetAt:data.resetAt});
+  return data;
+ }
  if(!online){
   try{const latest=JSON.parse(localStorage.getItem(localPortalKey)||'null');if(latest)Object.assign(localDB,latest);}catch(e){}
   const out=localEngine(method,path,body||{});
@@ -66,21 +78,21 @@ function assignmentRow(a){
 function renderPortal(){
  if(hostedStudio&&screen==='assignments'){
   const decks=allDecks().filter(deckReady);
-  $('main').innerHTML=head('Quản lý lớp học','Giao bài','Chuẩn bị tệp đề để tạo bài giao trong cổng giáo viên trên máy.')+
+  $('main').innerHTML=head('Quản lý lớp học','Giao bài','Chọn đề, thiết lập thời gian và tạo liên kết cho học sinh.')+
    '<section class="panel studio-handoff"><div class="eyebrow">Bước 1</div><h2>Chọn đề đã hoàn chỉnh</h2>'+
    (decks.length?'<label class="field">Đề trong thư viện<select id="handoff-deck">'+decks.map(d=>'<option value="'+esc(d.id)+'">'+esc(d.title)+' · '+d.questions.length+' câu</option>').join('')+'</select></label>'+
-   '<div class="actions"><button class="btn primary" data-action="export-selected">'+icon('file')+' Tải tệp đề</button>'+button('Mở thư viện','nav','book','secondary','library')+'</div>':
+   '<div class="actions"><button class="btn primary" data-action="publish-selected">'+icon('layers')+' Tạo bài giao</button>'+button('Mở thư viện','nav','book','secondary','library')+'</div>':
    '<p>Chưa có đề hoàn chỉnh. Hãy tạo đề và điền đủ đáp án.</p><div class="actions">'+button('Tạo đề','manual','plus','primary')+'</div>')+'</section>'+
-   '<section class="panel studio-handoff"><div class="eyebrow">Bước 2</div><h2>Tạo bài giao và xem kết quả</h2>'+
-   '<p>Mở cổng giáo viên trên máy tính, vào Thư viện đề → Khôi phục và chọn tệp vừa tải. Sau đó chọn Giao bài để lấy liên kết cho học sinh.</p>'+
-   '<p class="muted small">Cổng giáo viên trên máy cần kết nối cùng PostgreSQL với Vercel.</p></section>';
+   '<div class="section-title"><div><h2>Bài giao trên trình duyệt này</h2><p>Chia sẻ mã hoặc liên kết với học sinh.</p></div></div>'+
+   (hostedAssignments.length?'<div class="library-list">'+hostedAssignments.map(a=>'<div class="panel assignment-row"><div class="deck-icon">'+icon('layers')+'</div><div class="deck-info"><h3>'+esc(a.title)+'</h3><div class="meta">Mã '+esc(a.code)+' · '+a.count+' câu</div></div><div class="row-actions">'+button('Chia sẻ','share','arrow','primary',a.code)+'</div></div>').join('')+'</div>':
+   '<div class="panel empty"><h3>Chưa có bài giao</h3><p>Tạo bài giao để nhận mã học sinh.</p></div>');
   return;
  }
  if(hostedStudio&&screen==='overview'){
   $('main').innerHTML=head('Không gian giáo viên','Soạn đề trên web','Tạo và chỉnh sửa đề ngay trong trình duyệt của bạn.')+
    '<section class="dashboard-hero"><div><div class="hero-kicker">QUIZFLOW · GIÁO VIÊN</div><h2>Bắt đầu soạn đề</h2><p>Nhập tệp Word, PDF hoặc tạo câu hỏi thủ công.</p><div class="actions">'+
    button('Nhập đề','nav','upload','hero-button','import')+button('Tạo thủ công','manual','plus','hero-outline')+'</div></div>'+dashboardArt()+'</section>'+
-   '<section class="panel studio-handoff"><h2>Lưu và giao bài</h2><p>Đề được lưu trong trình duyệt này. Mở mục Giao bài để tải đề và chuyển sang cổng giáo viên trên máy.</p><div class="actions">'+
+   '<section class="panel studio-handoff"><h2>Lưu và giao bài</h2><p>Đề được lưu trong trình duyệt này. Mở mục Giao bài để tạo liên kết cho học sinh.</p><div class="actions">'+
    button('Mở thư viện','nav','book','secondary','library')+button('Giao bài','nav','layers','primary','assignments')+'</div></section>';
   return;
  }
@@ -132,8 +144,8 @@ function publishDialog(id){
  const d=getDeck($('pub-deck').value),title=$('pub-title').value.trim(),close=$('pub-close').value;
  if(!title){toast('Hãy nhập tên bài giao.');return;}
  if(close&&new Date(close).getTime()<=Date.now()){toast('Hạn nộp phải ở tương lai.');return;}
- const payload={title,description:$('pub-description').value,questions:d.questions,mode:$('pub-mode').value,minutes:+$('pub-minutes').value,closesAt:close?new Date(close).toISOString():null,shuffle:$('pub-shuffle').checked,showReview:$('pub-review').checked};
- try{const a=await api('/api/assignments','POST',payload);closeDialog();go('assignments');shareDialog(a.code);}
+ const payload={title,description:$('pub-description').value,questions:d.questions,deck:d,mode:$('pub-mode').value,minutes:+$('pub-minutes').value,closesAt:close?new Date(close).toISOString():null,shuffle:$('pub-shuffle').checked,showReview:$('pub-review').checked};
+ try{const a=await api('/api/assignments','POST',payload);if(hostedStudio)rememberPublished(a);closeDialog();go('assignments');shareDialog(a.code);}
  catch(e){toast(e.message);}
  });
  $('pub-deck').addEventListener('change',()=>{$('pub-title').value=getDeck($('pub-deck').value).title;});
@@ -149,7 +161,7 @@ async function shareDialog(code){
  const links=bases.map(b=>studentUrl(code,b));
  openDialog('Chia sẻ bài giao','<div class="share-code"><span class="muted small">Mã bài</span><strong>'+esc(code)+'</strong></div>'+
  '<label class="field">Liên kết cho học sinh<select id="share-link">'+links.map(l=>'<option value="'+esc(l)+'">'+esc(l)+'</option>').join('')+'</select></label>'+
- '<p class="hint">'+(online?'Học sinh mở liên kết hoặc nhập mã tại cổng học sinh. Các thiết bị cần truy cập được máy chủ.':'Liên kết cục bộ chỉ dùng trong cùng trình duyệt. Chạy máy chủ để chia sẻ sang thiết bị khác.')+'</p>','Sao chép liên kết',async()=>{
+ '<p class="hint">'+(hostedStudio?'Học sinh mở liên kết này hoặc nhập mã tại cổng học sinh.':online?'Học sinh mở liên kết hoặc nhập mã tại cổng học sinh. Các thiết bị cần truy cập được máy chủ.':'Liên kết cục bộ chỉ dùng trong cùng trình duyệt. Chạy máy chủ để chia sẻ sang thiết bị khác.')+'</p>','Sao chép liên kết',async()=>{
  const val=$('share-link').value;
  try{await navigator.clipboard.writeText(val);toast('Đã sao chép liên kết.');}
  catch(e){const input=document.createElement('textarea');input.value=val;$('dialog-body').appendChild(input);input.select();try{document.execCommand('copy');toast('Đã sao chép liên kết.');}catch(e){toast('Hãy chọn và sao chép liên kết.');}input.remove();}
@@ -321,6 +333,7 @@ document.addEventListener('click',async e=>{
   case 'backup':backupWorkspace();break;
   case 'export-deck':exportDeck(id);break;
   case 'export-selected':if($('handoff-deck'))exportDeck($('handoff-deck').value);break;
+  case 'publish-selected':if($('handoff-deck'))publishDialog($('handoff-deck').value);break;
   case 'restore':restoreWorkspace();break;
   case 'share':shareDialog(id);break;
   case 'view-results':viewResults(id);break;
