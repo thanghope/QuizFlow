@@ -45,7 +45,7 @@ async function planRequest(req,res){
  if(req.method!=='GET'){res.status(405).json({error:'Chỉ hỗ trợ GET.'});return;}
  try{
   const plan=await getStore().run(state=>createEngine(state,makeId,config)('POST','/api/workspace',{action:'billing.get'}));
-  res.status(200).json({plan:plan.plan,vipExpiresAt:plan.vipExpiresAt,remainingToday:plan.remainingToday,createdToday:plan.createdToday,resetAt:plan.resetAt});
+  res.status(200).json({plan:plan.plan,vipExpiresAt:plan.vipExpiresAt,remainingToday:plan.remainingToday,createdToday:plan.createdToday,resetAt:plan.resetAt,price:plan.price});
  }catch(e){res.status(e.status||500).json({error:'Chưa tải được gói sử dụng.'});}
 }
 module.exports.planRequest=planRequest;

@@ -130,3 +130,9 @@ input[type=checkbox],input[type=radio]{accent-color:var(--primary)}
 @media(max-width:850px){.studio-cards{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:560px){.studio-cards{gap:9px}.studio-card{min-height:115px;padding:12px 8px}.bank-filters{display:grid}.studio-search form{align-items:stretch;flex-direction:column}}
 @media(min-width:561px){.sidebar{overflow-y:auto;overscroll-behavior:contain}.sidebar .brand,.sidebar .nav-item,.sidebar .profile,.sidebar .side-tip,.sidebar .nav-label{flex-shrink:0}}
+.account-preview{max-width:520px;margin:0 auto;padding:28px;display:grid;gap:16px}
+.account-preview-icon{width:48px;height:48px;display:grid;place-items:center;border-radius:14px;background:#ede9ff;color:#5044d8}
+.account-tabs{display:flex;gap:8px;flex-wrap:wrap}
+.account-preview .field{margin:0}
+.account-preview input:disabled{opacity:1;background:#f5f6fa;color:#667085}
+.account-preview button:disabled{opacity:.65;cursor:not-allowed}

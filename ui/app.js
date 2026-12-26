@@ -18,6 +18,7 @@ const paths={
  bulb:'<path d="M9 18h6m-5 3h4M8 14a7 7 0 1 1 8 0c-1 1-1 2-1 3H9c0-1 0-2-1-3z"/>',
  arrow:'<path d="M4 12h15m-6-6 6 6-6 6"/>',
  layers:'<path d="m12 3 9 5-9 5-9-5zM3 12l9 5 9-5M3 16l9 5 9-5"/>'
+ ,user:'<circle cx="12" cy="8" r="4"/><path d="M4 21v-2a8 8 0 0 1 16 0v2"/>'
 };
 const icon=(name)=>'<svg class="ico" viewBox="0 0 24 24" aria-hidden="true">'+(paths[name]||'')+'</svg>';
 const esc=(s)=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -37,10 +38,11 @@ const dateLabel=()=>new Date().toLocaleDateString('vi-VN');
 function studioLayout(){return hostedStudio||(online&&!studentRoute);}
 function nav(){
  const items=(studioLayout()?[['overview','grid','Trang chủ'],['assignments','layers','Giao bài'],['practice-assignments','file','Bài tập'],['exam-assignments','file','Đề thi'],['library','book','Kho nội dung'],['import','upload','Nhập đề'],['study','bulb','Ôn tập'],['trash','trash','Thùng rác'],...(!hostedStudio?[['history','clock','Lịch sử']]:[]),['vip','spark','Gói VIP']]:[['overview','grid','Tổng quan'],['assignments','layers','Giao bài'],['library','book','Thư viện đề'],['import','upload','Nhập đề'],['study','bulb','Ôn tập'],['exams','file','Thi / Kiểm tra'],['history','clock','Lịch sử'],['vip','spark','Gói VIP']]);
- const active=['editor'].includes(screen)?'import':['quiz','result','setup'].includes(screen)?'library':['results','attempt-review'].includes(screen)?'assignments':screen;
+ const active=['editor'].includes(screen)?'import':['quiz','result','setup'].includes(screen)?'library':['results','attempt-review'].includes(screen)?'assignments':screen==='account-register'?'account':screen;
+ if(hostedStudio)items.push(['account','user','Tài khoản']);
  $('sidebar').innerHTML='<button class="brand" data-action="nav" data-id="overview" aria-label="QuizFlow, tổng quan"><span class="brandmark">'+icon('layers')+'</span><span class="brand-text"><span class="brandname">QuizFlow</span><span class="branddesc" style="display:block">Không gian giáo viên</span></span></button><div class="nav-label">Không gian làm việc</div>'+items.map(([id,ic,label])=>'<button class="nav-item '+(active===id?'active':'')+'" data-action="nav" data-id="'+id+'" title="'+label+'">'+icon(ic)+'<span>'+label+'</span>'+(id==='library'?'<span class="nav-count">'+allDecks().length+'</span>':'')+'</button>').join('')+
  '<div class="nav-label" style="margin-top:18px">Cổng truy cập</div><button class="nav-item" data-action="open-student" title="Cổng học sinh">'+icon('play')+'<span>Cổng học sinh</span></button><div class="side-spacer"></div><div class="side-tip"><div class="tip-icon">'+icon('bulb')+'</div><h3>Không gian lớp học</h3><p>Tạo đề, giao bài và theo dõi kết quả học sinh tại một nơi.</p></div><div class="profile"><div class="avatar">GV</div><div><strong>Giáo viên</strong><small>Không gian quản lý</small></div></div>';
- const labels={overview:'Tổng quan',assignments:'Giao bài',results:'Kết quả bài giao','attempt-review':'Xem lại bài làm',import:'Nhập đề',library:'Kho nội dung',history:'Lịch sử',editor:'Biên tập đề',quiz:'Làm bài',result:'Kết quả',setup:'Thiết lập',study:'Ôn tập',exams:'Thi / Kiểm tra',vip:'Gói VIP','practice-assignments':'Bài tập','exam-assignments':'Đề thi',trash:'Thùng rác'};
+ const labels={overview:'Tổng quan',assignments:'Giao bài',results:'Kết quả bài giao','attempt-review':'Xem lại bài làm',import:'Nhập đề',library:'Kho nội dung',history:'Lịch sử',editor:'Biên tập đề',quiz:'Làm bài',result:'Kết quả',setup:'Thiết lập',study:'Ôn tập',exams:'Thi / Kiểm tra',vip:'Gói VIP','practice-assignments':'Bài tập','exam-assignments':'Đề thi',trash:'Thùng rác',account:'Tài khoản','account-register':'Đăng ký'};
  $('topbar').innerHTML='<div class="crumb"><span>Không gian giáo viên</span>'+icon('chevron')+'<strong>'+labels[screen]+'</strong></div><div class="top-right"><button class="btn secondary portal-shortcut" data-action="open-student">'+icon('play')+'<span>Cổng học sinh</span></button><span class="local-dot"></span><span class="connection-label">'+(hostedStudio?'Lưu trong trình duyệt':online?'Máy chủ đang chạy':'Chế độ cục bộ')+'</span><div class="top-avatar"><div class="avatar">GV</div></div></div>';
 }
 function go(next){
@@ -66,6 +68,7 @@ function importView(){
  '<div class="section-title"><div><h2>Đề trong thư viện</h2><p>Truy cập nhanh các đề đã sẵn sàng làm bài.</p></div>'+button('Xem thư viện','nav','arrow','ghost','library')+'</div><div class="library-list">'+allDecks().slice(0,3).map(d=>deckRow(d)).join('')+'</div>';
 }
 function render(){
+ if(renderAccountPreview())return;
  if(studioLayout()&&renderTools())return;
  if(screen==='vip'){renderVip();return;}
  if(['study','exams','setup'].includes(screen)){renderLearningPage();return;}
@@ -571,6 +574,7 @@ $('dialog').addEventListener('cancel',()=>{modalAction=null;});
 // REVIEW_SLOT
 // PORTAL_SLOT
 // TOOLS_SLOT
+// ACCOUNT_UI_SLOT
 boot();
 // Expose the text parser for local verification.
 window.QuizFlowParser=parseQuestions;

@@ -9,7 +9,7 @@ const mammoth=read(path.join(deps,'mammoth','mammoth.browser.min.js'));
 const worker=fs.readFileSync(path.join(deps,'pdfjs-dist','build','pdf.worker.min.mjs')).toString('base64');
 const bank=JSON.parse(read(path.join(ui,'sample-bank.json')));
 let app=read(path.join(ui,'app.js'));
-for(const [slot,file] of [['BILLING_UI_SLOT','billing-ui.js'],['REVIEW_SLOT','review.js'],['PORTAL_SLOT','portal.js'],['TOOLS_SLOT','workspace-tools.js']])
+for(const [slot,file] of [['BILLING_UI_SLOT','billing-ui.js'],['REVIEW_SLOT','review.js'],['PORTAL_SLOT','portal.js'],['TOOLS_SLOT','workspace-tools.js'],['ACCOUNT_UI_SLOT','account-ui.js']])
  app=app.replace('// '+slot,()=>read(path.join(ui,file)));
 let html=read(path.join(ui,'shell.html'));
 const replacements={

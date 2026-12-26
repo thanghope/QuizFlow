@@ -31,8 +31,9 @@ function renderVip(){
  if(!billingInfo){$('main').innerHTML='<div class="panel empty">Đang tải thông tin gói…</div>';return;}
  const b=billingInfo;
  if(hostedStudio){
-  $('main').innerHTML=head('Gói sử dụng','Gói QuizFlow','Gói hiện tại của không gian dùng chung.')+quotaBanner()+
-   '<div class="panel"><h2>'+(b.plan==='vip'?'QuizFlow VIP':'Miễn phí')+'</h2><p>'+(b.plan==='vip'?'Tạo đề không giới hạn trong thời hạn VIP.':'Tối đa 5 đề mới mỗi ngày khi giao bài lên máy chủ.')+'</p></div>';
+  $('main').innerHTML=head('Gói sử dụng','Nạp VIP','Xem quyền lợi và thời hạn gói QuizFlow.')+quotaBanner()+
+   '<div class="plan-grid"><section class="panel plan-card"><div class="tag">Gói hiện tại</div><h2>'+(b.plan==='vip'?'QuizFlow VIP':'Miễn phí')+'</h2><p>'+(b.plan==='vip'?'Tạo đề không giới hạn trong thời hạn VIP.':'Tối đa 5 đề mới mỗi ngày khi giao bài lên máy chủ.')+'</p></section>'+
+   '<section class="panel plan-card vip-plan"><div class="tag green">VIP</div><h2>QuizFlow VIP</h2><div class="plan-price">'+money(b.price||99000)+'</div><p>30 ngày · Tạo đề không giới hạn</p><div class="actions"><button class="btn primary" disabled>Nạp VIP</button></div><p class="hint">Bản xem trước. Nạp theo từng tài khoản chưa hoạt động.</p></section></div>';
   return;
  }
  $('main').innerHTML=head('Gói sử dụng','Nâng cấp QuizFlow VIP','Xem hạn mức hiện tại và lịch sử đơn hàng của không gian giáo viên.')+
