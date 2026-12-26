@@ -35,12 +35,12 @@ const allDecks=()=>[...storage.decks,sample];
 const getDeck=id=>allDecks().find(d=>d.id===id);
 const dateLabel=()=>new Date().toLocaleDateString('vi-VN');
 function nav(){
- const items=[['overview','grid','Tổng quan'],['assignments','layers','Giao bài'],['library','book','Thư viện đề'],['import','upload','Nhập đề'],['study','bulb','Ôn tập'],['exams','file','Thi / Kiểm tra'],['history','clock','Lịch sử'],['vip','spark','Gói VIP']];
+ const items=[['overview','grid','Tổng quan'],['assignments','layers','Giao bài'],['library','book','Thư viện đề'],['import','upload','Nhập đề'],['study','bulb','Ôn tập'],['exams','file','Thi / Kiểm tra'],['history','clock','Lịch sử'],['vip','spark','Gói VIP']].filter(([id])=>!hostedStudio||id!=='vip');
  const active=['editor'].includes(screen)?'import':['quiz','result','setup'].includes(screen)?'library':['results','attempt-review'].includes(screen)?'assignments':screen;
  $('sidebar').innerHTML='<button class="brand" data-action="nav" data-id="overview" aria-label="QuizFlow, tổng quan"><span class="brandmark">'+icon('layers')+'</span><span class="brand-text"><span class="brandname">QuizFlow</span><span class="branddesc" style="display:block">Không gian giáo viên</span></span></button><div class="nav-label">Không gian làm việc</div>'+items.map(([id,ic,label])=>'<button class="nav-item '+(active===id?'active':'')+'" data-action="nav" data-id="'+id+'" title="'+label+'">'+icon(ic)+'<span>'+label+'</span>'+(id==='library'?'<span class="nav-count">'+allDecks().length+'</span>':'')+'</button>').join('')+
  '<div class="nav-label" style="margin-top:18px">Cổng truy cập</div><button class="nav-item" data-action="open-student" title="Cổng học sinh">'+icon('play')+'<span>Cổng học sinh</span></button><div class="side-spacer"></div><div class="side-tip"><div class="tip-icon">'+icon('bulb')+'</div><h3>Không gian lớp học</h3><p>Tạo đề, giao bài và theo dõi kết quả học sinh tại một nơi.</p></div><div class="profile"><div class="avatar">GV</div><div><strong>Giáo viên</strong><small>Không gian quản lý</small></div></div>';
  const labels={overview:'Tổng quan',assignments:'Giao bài',results:'Kết quả bài giao','attempt-review':'Xem lại bài làm',import:'Nhập đề',library:'Thư viện đề',history:'Lịch sử',editor:'Biên tập đề',quiz:'Làm bài',result:'Kết quả',setup:'Thiết lập',study:'Ôn tập',exams:'Thi / Kiểm tra',vip:'Gói VIP'};
- $('topbar').innerHTML='<div class="crumb"><span>Không gian giáo viên</span>'+icon('chevron')+'<strong>'+labels[screen]+'</strong></div><div class="top-right"><button class="btn secondary portal-shortcut" data-action="open-student">'+icon('play')+'<span>Cổng học sinh</span></button><span class="local-dot"></span><span class="connection-label">'+(online?'Máy chủ đang chạy':'Chế độ cục bộ')+'</span><div class="top-avatar"><div class="avatar">GV</div></div></div>';
+ $('topbar').innerHTML='<div class="crumb"><span>Không gian giáo viên</span>'+icon('chevron')+'<strong>'+labels[screen]+'</strong></div><div class="top-right"><button class="btn secondary portal-shortcut" data-action="open-student">'+icon('play')+'<span>Cổng học sinh</span></button><span class="local-dot"></span><span class="connection-label">'+(hostedStudio?'Lưu trong trình duyệt':online?'Máy chủ đang chạy':'Chế độ cục bộ')+'</span><div class="top-avatar"><div class="avatar">GV</div></div></div>';
 }
 function go(next){
  if(screen==='quiz'&&next!=='quiz')stopTimer();
@@ -265,7 +265,7 @@ function deckRow(d,full=false){
  const ready=deckReady(d);
  const modeButton=(label,mode)=>button(label,'start-mode','play','secondary',d.id).replace('data-action="start-mode"','data-action="start-mode" data-mode="'+mode+'"');
  return '<div class="panel deck-row"><div class="deck-icon">'+icon('file')+'</div><div class="deck-info"><h3>'+esc(d.title)+'</h3><div class="meta"><span class="tag '+(ready?'':'warn')+'">'+(ready?esc(d.source||'Đề'):'Bản nháp')+'</span><span>'+d.questions.length+' câu hỏi</span>'+(ready?'':'<span class="inline-warning">! '+d.questions.filter(q=>!Q.complete(q)).length+' câu cần sửa</span>')+'</div></div><div class="row-actions">'+
- (ready?(full?button('Giao bài','publish-deck','layers','primary',d.id)+modeButton('Ôn tập','practice')+modeButton('Thi','exam'):button('Làm bài','setup','play','primary',d.id)):'')+
+ (ready?(full?(hostedStudio?button('Tải tệp đề','export-deck','file','primary',d.id):button('Giao bài','publish-deck','layers','primary',d.id))+modeButton('Ôn tập','practice')+modeButton('Thi','exam'):button('Làm bài','setup','play','primary',d.id)):'')+
  (full&&d.id!=='sample'?button('Sửa','edit-deck','edit','ghost',d.id)+'<button class="icon-btn" data-action="delete-deck" data-id="'+esc(d.id)+'" aria-label="Xóa đề">'+icon('trash')+'</button>':'')+'</div></div>';
 }
 function blankQuestion(){return Q.blank();}
@@ -333,7 +333,7 @@ async function saveDeck(asDraft=false){
  if(!asDraft&&bad>=0){toast('Câu '+(bad+1)+' chưa hoàn chỉnh.');scrollEditor(bad);return;}
  const questions=draft.questions.map(q=>{const copy={...q};delete copy._variants;if(!asDraft&&Q.type(copy)==='short')copy.accepted=copy.accepted.map(s=>s.trim()).filter(Boolean);return copy;});
  const deck={...draft,questions,id:draft.id||uid(),title:draft.title.trim(),date:dateLabel(),status:bad<0?'ready':'draft'};
- if(!draft.id){
+ if(!draft.id&&!hostedStudio){
   deckSaving=true;
   try{await syncQueue;const result=await api('/api/workspace','POST',{action:'deck.create',deck});if(billingInfo)Object.assign(billingInfo,result.allowance);}
   catch(e){toast(e.message);loadBilling();return;}

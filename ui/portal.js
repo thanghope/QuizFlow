@@ -1,5 +1,5 @@
 // Teacher workspace and student portal.
-let online=false,teacherKey='',teacherData=[],resultData=null,selectedAssignment='',studentInfo=null,studentAttempt=null;
+let online=false,hostedStudio=false,teacherKey='',teacherData=[],resultData=null,selectedAssignment='',studentInfo=null,studentAttempt=null;
 let studentIndex=0,studentTimer=null,studentBusy=false,teacherAddresses=[],syncQueue=Promise.resolve(),loadSequence=0;
 const params=new URLSearchParams(location.search);
 let studentRoute=params.get('portal')==='student';
@@ -32,8 +32,12 @@ async function boot(){
   params.delete('teacher');try{history.replaceState(null,'',location.pathname+(params.toString()?'?'+params.toString():''));}catch(e){}
  }else try{teacherKey=sessionStorage.getItem('quizflow_teacher')||'';}catch(e){}
  if(location.protocol==='http:'||location.protocol==='https:'){
-  try{const r=await fetch('/api/status');const j=await r.json();online=j.app==='QuizFlow'&&j.online===true;}catch(e){}
+  try{
+   const r=await fetch('/api/status');const j=await r.json();online=j.app==='QuizFlow'&&j.online===true;
+   if(online&&j.hosted&&!studentRoute){hostedStudio=true;online=false;}
+  }catch(e){}
  }
+ if(hostedStudio){go('overview');return;}
  if(online&&!studentRoute&&teacherKey){
   try{const remote=await api('/api/workspace');
    if(remote&&Array.isArray(remote.decks)&&Array.isArray(remote.history)){
@@ -46,6 +50,7 @@ async function boot(){
  else go(online&&location.pathname==='/vip'?'vip':'overview');
 }
 async function loadTeacherData(){
+ if(hostedStudio)return;
  const seq=++loadSequence;
  try{const data=await api('/api/assignments');if(seq!==loadSequence)return;teacherData=data;
   if(['overview','assignments'].includes(screen))render();
@@ -59,6 +64,14 @@ function assignmentRow(a){
  button('Chia sẻ','share','arrow','secondary',a.code)+button('Kết quả','view-results','grid','primary',a.code)+'</div></div>';
 }
 function renderPortal(){
+ if(hostedStudio&&(screen==='overview'||screen==='assignments')){
+  $('main').innerHTML=head('Không gian giáo viên','Soạn đề trên web','Tạo và chỉnh sửa đề ngay trong trình duyệt của bạn.')+
+   '<section class="dashboard-hero"><div><div class="hero-kicker">QUIZFLOW · GIÁO VIÊN</div><h2>Bắt đầu soạn đề</h2><p>Nhập tệp Word, PDF hoặc tạo câu hỏi thủ công.</p><div class="actions">'+
+   button('Nhập đề','nav','upload','hero-button','import')+button('Tạo thủ công','manual','plus','hero-outline')+'</div></div>'+dashboardArt()+'</section>'+
+   '<section class="panel" style="margin-top:20px"><h2>Lưu và giao bài</h2><p>Đề được lưu trong trình duyệt này. Để giao bài và nhận kết quả trên Vercel, tải tệp đề rồi khôi phục trong cổng giáo viên trên máy tính đã kết nối PostgreSQL.</p><div class="actions">'+
+   button('Mở thư viện','nav','book','secondary','library')+button('Tải bản sao đề','backup','file','primary')+'</div></section>';
+  return;
+ }
  if(screen==='overview'){
   const count=teacherData.reduce((n,a)=>n+a.submissions,0),open=teacherData.filter(a=>a.open&&(!a.closesAt||Date.parse(a.closesAt)>Date.now())).length;
   $('main').innerHTML=head('Không gian giáo viên','Tổng quan lớp học','Quản lý đề thi, giao bài và theo dõi kết quả học sinh.')+
@@ -150,6 +163,11 @@ function backupWorkspace(){
  const blob=new Blob([JSON.stringify({format:'QuizFlow-workspace-1',decks:storage.decks,history:storage.history},null,2)],{type:'application/json'});
  const url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='QuizFlow-sao-luu.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);
 }
+function exportDeck(id){
+ const deck=getDeck(id);if(!deck)return;
+ const blob=new Blob([JSON.stringify({format:'QuizFlow-workspace-1',decks:[deck],history:[]},null,2)],{type:'application/json'});
+ const url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='QuizFlow-de-'+id+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);
+}
 function restoreWorkspace(){
  const input=document.createElement('input');input.type='file';input.accept='.json,application/json';
  input.onchange=async()=>{
@@ -161,7 +179,7 @@ function restoreWorkspace(){
    const next={decks:storage.decks.slice(),history:storage.history.slice()};
    let count=0;for(const d of valid){if(d.id==='sample'||next.decks.some(x=>x.id===d.id))continue;next.decks.push({...d,id:d.id||uid(),source:d.source||'Khôi phục'});count++;}
    let histories=0;for(const h of Array.isArray(data.history)?data.history:[]){if(h&&typeof h.title==='string'&&!next.history.some(x=>JSON.stringify(x)===JSON.stringify(h))){next.history.push(h);histories++;}}
-   await syncQueue;await api('/api/workspace','PUT',next);storage=next;
+   if(!hostedStudio){await syncQueue;await api('/api/workspace','PUT',next);}storage=next;
    if(persist()){nav();render();loadBilling();toast('Đã khôi phục '+count+' đề và '+histories+' lượt làm.');}
   }catch(e){toast(e.message||'Không đọc được tệp sao lưu.');}
  };
@@ -289,6 +307,7 @@ document.addEventListener('click',async e=>{
   case 'publish':publishDialog();break;
   case 'publish-deck':publishDialog(id);break;
   case 'backup':backupWorkspace();break;
+  case 'export-deck':exportDeck(id);break;
   case 'restore':restoreWorkspace();break;
   case 'share':shareDialog(id);break;
   case 'view-results':viewResults(id);break;

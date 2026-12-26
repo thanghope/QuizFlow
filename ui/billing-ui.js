@@ -2,7 +2,7 @@ let billingInfo=null,billingLoading=null,deckSaving=false;
 const money=n=>new Intl.NumberFormat('vi-VN',{style:'currency',currency:'VND',maximumFractionDigits:0}).format(n);
 const dateVN=s=>s?new Date(s).toLocaleString('vi-VN',{timeZone:'Asia/Ho_Chi_Minh'}):'—';
 async function loadBilling(){
- if(studentRoute)return;
+ if(studentRoute||hostedStudio)return;
  if(billingLoading)return billingLoading;
  billingLoading=api('/api/workspace','POST',{action:'billing.get'}).then(b=>{
   billingInfo=b;if(!isStudentScreen())nav();
@@ -16,6 +16,7 @@ function quotaLabel(){
  return billingInfo.plan==='vip'?'VIP · Không giới hạn':'Free · Còn '+billingInfo.remainingToday+'/5 đề hôm nay';
 }
 function quotaBanner(){
+ if(hostedStudio)return '<div class="notice">Bản soạn được lưu trong trình duyệt này. Tải tệp đề để chuyển sang máy giáo viên và giao bài.</div>';
  if(!billingInfo)return '';
  return '<div class="quota-banner"><div><strong>'+esc(quotaLabel())+'</strong><p class="muted small">'+
  (billingInfo.plan==='vip'?'Hết hạn '+esc(dateVN(billingInfo.vipExpiresAt)):'Làm mới lúc 00:00 ngày mai theo giờ Việt Nam.')+'</p></div>'+button('Xem gói VIP','open-vip','spark','secondary')+'</div>';
