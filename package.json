@@ -1,0 +1,20 @@
+{
+  "name": "quizflow-vercel",
+  "version": "1.0.0",
+  "private": true,
+  "engines": { "node": ">=22.13.0" },
+  "scripts": {
+    "build": "node build-hosted.cjs",
+    "start:teacher": "node server.cjs",
+    "db:init": "node db-init.cjs",
+    "db:import": "node import-local.cjs"
+  },
+  "dependencies": {
+    "pg": "8.16.3"
+  },
+  "devDependencies": {
+    "esbuild": "0.28.2",
+    "mammoth": "1.13.1",
+    "pdfjs-dist": "6.5.438"
+  }
+}
