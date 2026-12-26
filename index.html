@@ -85,6 +85,29 @@ input[type=checkbox],input[type=radio]{accent-color:var(--primary)}
  .setup-hero,.student-hero{padding:20px}.setup-body,.lobby-body{padding:17px;gap:17px}.mode-grid{grid-template-columns:1fr}.scope-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
  .statement-edit{flex-wrap:wrap}.statement-edit input{flex-basis:65%}.number-grid button{height:39px}
 }
+.review-workspace{display:grid;grid-template-columns:minmax(0,1fr) 265px;gap:18px;align-items:start;margin-top:20px}
+.review-content{min-width:0}.review-content .section-title{margin:0 0 12px}.review-cards{display:grid;gap:13px}
+.review-card{padding:19px;scroll-margin-top:18px}.review-card[hidden],#review-empty[hidden]{display:none}
+.review-card-head{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;margin-bottom:11px}
+.review-card-head h3{font-size:16px;white-space:pre-wrap;overflow-wrap:anywhere}
+.review-status,.review-filter{white-space:nowrap}.review-status{font-size:11px;font-weight:700;padding:4px 9px;border-radius:20px}
+.review-status.correct,.review-number.correct,.review-swatch.correct{background:#dff3e8;color:#176b4c;border-color:#a9dbc2}
+.review-status.wrong,.review-number.wrong,.review-swatch.wrong{background:#fce7ea;color:#a8344b;border-color:#efb3be}
+.review-status.skipped,.review-number.skipped,.review-swatch.skipped{background:#f1f2f7;color:#687087;border-color:#dce0ea}
+.review-status.partial,.review-number.partial,.review-swatch.partial{background:#fff0d8;color:#936017;border-color:#e8ca91}
+.review-filters{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:14px}.review-filter{border:1px solid var(--line);border-radius:20px;padding:6px 10px;background:white;color:var(--muted);font-size:12px;font-weight:650}
+.review-filter span{margin-left:3px;opacity:.8}.review-filter.active{background:var(--primary);color:white;border-color:var(--primary)}
+.review-index{position:sticky;top:15px;padding:17px;max-height:calc(100vh - 30px);overflow:auto}
+.review-index summary{display:flex;align-items:center;justify-content:space-between;cursor:pointer;list-style:none;font-size:17px}.review-index summary::-webkit-details-marker{display:none}
+.review-chevron{color:var(--muted)}.review-index details[open] .review-chevron{transform:rotate(180deg)}
+.review-index-body{margin-top:8px}.review-grid{grid-template-columns:repeat(5,minmax(0,1fr));gap:7px}
+.review-grid button{font-size:14px;height:40px}.review-grid button.current{outline:2px solid var(--primary);outline-offset:-2px}
+.review-grid button.dimmed{opacity:.38}.review-legend{display:flex;flex-wrap:wrap;gap:7px 11px;font-size:11px;color:var(--muted);border-top:1px solid var(--line);padding-top:10px}
+.review-legend span{display:flex;align-items:center;gap:5px}.review-swatch{width:11px;height:11px;border:1px solid;border-radius:3px}
+.review-mobile-trigger{display:none}.review-dialog-grid{max-height:55vh;overflow:auto;padding:4px}
+@media(max-width:850px){.review-workspace{grid-template-columns:1fr}.review-index{position:static;grid-row:1;max-height:none;padding:13px}.review-card{scroll-margin-top:65px}.review-grid{grid-template-columns:repeat(5,minmax(0,1fr))}}
+@media(max-width:850px){.review-mobile-trigger{display:inline-flex;position:fixed;right:14px;bottom:78px;z-index:2;box-shadow:0 5px 18px #3027a53b}.student-mode .review-mobile-trigger{bottom:16px}}
+@media(max-width:560px){.review-card{padding:13px}.review-card-head{flex-wrap:wrap}.review-workspace{gap:12px}}
 
 </style>
 <!-- Includes Mammoth.js (BSD-2-Clause) and PDF.js (Apache-2.0). -->
@@ -371,10 +394,10 @@ const getDeck=id=>allDecks().find(d=>d.id===id);
 const dateLabel=()=>new Date().toLocaleDateString('vi-VN');
 function nav(){
  const items=[['overview','grid','Tổng quan'],['assignments','layers','Giao bài'],['library','book','Thư viện đề'],['import','upload','Nhập đề'],['study','bulb','Ôn tập'],['exams','file','Thi / Kiểm tra'],['history','clock','Lịch sử']];
- const active=['editor'].includes(screen)?'import':['quiz','result','setup'].includes(screen)?'library':screen;
+ const active=['editor'].includes(screen)?'import':['quiz','result','setup'].includes(screen)?'library':['results','attempt-review'].includes(screen)?'assignments':screen;
  $('sidebar').innerHTML='<button class="brand" data-action="nav" data-id="overview" aria-label="QuizFlow, tổng quan"><span class="brandmark">'+icon('layers')+'</span><span class="brand-text"><span class="brandname">QuizFlow</span><span class="branddesc" style="display:block">Không gian giáo viên</span></span></button><div class="nav-label">Không gian làm việc</div>'+items.map(([id,ic,label])=>'<button class="nav-item '+(active===id?'active':'')+'" data-action="nav" data-id="'+id+'" title="'+label+'">'+icon(ic)+'<span>'+label+'</span>'+(id==='library'?'<span class="nav-count">'+allDecks().length+'</span>':'')+'</button>').join('')+
  '<div class="nav-label" style="margin-top:18px">Cổng truy cập</div><button class="nav-item" data-action="open-student" title="Cổng học sinh">'+icon('play')+'<span>Cổng học sinh</span></button><div class="side-spacer"></div><div class="side-tip"><div class="tip-icon">'+icon('bulb')+'</div><h3>Không gian lớp học</h3><p>Tạo đề, giao bài và theo dõi kết quả học sinh tại một nơi.</p></div><div class="profile"><div class="avatar">GV</div><div><strong>Giáo viên</strong><small>Không gian quản lý</small></div></div>';
- const labels={overview:'Tổng quan',assignments:'Giao bài',results:'Kết quả bài giao',import:'Nhập đề',library:'Thư viện đề',history:'Lịch sử',editor:'Biên tập đề',quiz:'Làm bài',result:'Kết quả',setup:'Thiết lập',study:'Ôn tập',exams:'Thi / Kiểm tra'};
+ const labels={overview:'Tổng quan',assignments:'Giao bài',results:'Kết quả bài giao','attempt-review':'Xem lại bài làm',import:'Nhập đề',library:'Thư viện đề',history:'Lịch sử',editor:'Biên tập đề',quiz:'Làm bài',result:'Kết quả',setup:'Thiết lập',study:'Ôn tập',exams:'Thi / Kiểm tra'};
  $('topbar').innerHTML='<div class="crumb"><span>Không gian giáo viên</span>'+icon('chevron')+'<strong>'+labels[screen]+'</strong></div><div class="top-right"><button class="btn secondary portal-shortcut" data-action="open-student">'+icon('play')+'<span>Cổng học sinh</span></button><span class="local-dot"></span><span class="connection-label">'+(online?'Máy chủ đang chạy':'Chế độ cục bộ')+'</span><div class="top-avatar"><div class="avatar">GV</div></div></div>';
 }
 function go(next){if(screen==='quiz'&&next!=='quiz')stopTimer();screen=next;document.body.classList.toggle('student-mode',isStudentScreen());if(!isStudentScreen())nav();render();if(['overview','assignments'].includes(screen))loadTeacherData();window.scrollTo({top:0,behavior:'instant'});}
@@ -390,7 +413,7 @@ function importView(){
 }
 function render(){
  if(['study','exams','setup'].includes(screen)){renderLearningPage();return;}
- if(['overview','assignments','results','student','student-ready','student-quiz','student-result'].includes(screen)){renderPortal();return;}
+ if(['overview','assignments','results','attempt-review','student','student-ready','student-quiz','student-result'].includes(screen)){renderPortal();return;}
  if(screen==='import'){$('main').innerHTML=importView();bindDrop();}
  if(screen==='library')$('main').innerHTML=head('Kho học liệu','Thư viện đề','Quản lý đề, giao bài hoặc làm thử trước khi giao.','<div class="actions" style="margin-top:0">'+button('Sao lưu','backup','file','secondary')+button('Khôi phục','restore','upload','secondary')+button('Nhập đề','nav','upload','primary','import')+'</div>')+'<div class="library-list">'+allDecks().map(d=>deckRow(d,true)).join('')+'</div>';
  if(screen==='history')$('main').innerHTML=head('Hoạt động','Lịch sử làm bài','Kết quả các lượt làm bài được lưu trên thiết bị này.')+(storage.history.length?'<div class="library-list">'+storage.history.map(h=>'<div class="panel history-row"><div class="meta"><span class="tag">'+esc(h.date)+'</span></div><h3>'+esc(h.title)+'</h3><p class="muted small">'+esc(h.correct)+' / '+esc(h.total)+' câu đúng · '+esc(h.mode)+'</p></div>').join('')+'</div>':'<div class="panel empty"><div class="heading-icon">'+icon('clock')+'</div><h3>Chưa có lượt làm bài</h3><p>Kết quả sẽ xuất hiện sau khi bạn nộp bài.</p><div class="actions" style="justify-content:center">'+button('Mở thư viện','nav','book','primary','library')+'</div></div>');
@@ -760,7 +783,7 @@ function renderResult(){
  const s=session,total=s.questions.length;
  $('main').innerHTML=head('Kết quả','Kết quả làm bài',esc(s.title),button('Về thư viện','nav','book','secondary','library'))+
  '<div class="panel result-panel"><div class="result-score">'+(s.points/total*10).toFixed(1)+' / 10</div><p class="muted">'+s.correct+' / '+total+' câu đúng hoàn toàn</p><div class="progress"><span style="width:'+(s.points/total*100)+'%"></span></div><div class="actions">'+button('Làm lại đề','retry','play','secondary')+(s.correct<total?button('Ôn lại câu chưa đúng','retry-wrong','edit','primary'):'')+'</div></div>'+
- '<div class="section-title"><h2>Đáp án chi tiết</h2></div><div class="editor-stack">'+s.questions.map((q,i)=>'<section class="panel result-panel" style="margin:0"><h3>Câu '+(i+1)+'. '+esc(q.question)+'</h3>'+reviewBlock(q,s.answers[i])+'</section>').join('')+'</div>';
+ reviewWorkspace(s.questions,s.answers);
 }
 function setLocalResponse(value){
  const s=session;if(!s||s.checked[s.index])return;
@@ -869,6 +892,81 @@ document.addEventListener('click',e=>{
  }
 });
 $('dialog').addEventListener('cancel',()=>{modalAction=null;});
+// Shared answer review for students, teachers and local practice.
+const reviewLabels={correct:'Đúng',wrong:'Sai',skipped:'Bỏ trống',partial:'Một phần'};
+let reviewState=null,reviewFrame=0;
+function reviewStatus(q,r){
+ const any=Q.type(q)==='tf'?Array.isArray(r)&&r.some(v=>typeof v==='boolean'):Q.answered(q,r);
+ if(!any)return 'skipped';
+ const credit=Q.credit(q,r);
+ if(credit===1)return 'correct';
+ if(credit>0||!Q.answered(q,r))return 'partial';
+ return 'wrong';
+}
+function reviewWorkspace(questions,answers){
+ const statuses=questions.map((q,i)=>reviewStatus(q,answers[i]));
+ const counts={all:questions.length,correct:0,wrong:0,skipped:0,partial:0};
+ statuses.forEach(s=>counts[s]++);
+ reviewState={questions,answers,statuses,counts,filter:'all',active:0};
+ const done=counts.all-counts.skipped;
+ const filters=[['all','Tất cả'],...Object.entries(reviewLabels)];
+ const mobile=window.matchMedia('(max-width:850px)').matches;
+ return '<section id="review-workspace" class="review-workspace"><div class="review-content"><div class="section-title"><div><h2>Đáp án chi tiết</h2><p>Chọn bộ lọc hoặc số câu để xem lại bài làm.</p></div></div>'+
+ '<div class="review-filters" aria-label="Lọc câu hỏi">'+filters.map(([id,label])=>'<button class="review-filter '+(id==='all'?'active':'')+'" data-action="review-filter" data-id="'+id+'" aria-pressed="'+(id==='all')+'">'+label+' <span>'+counts[id]+'</span></button>').join('')+'</div>'+
+ '<div class="review-cards">'+questions.map((q,i)=>'<section class="panel review-card" id="review-question-'+i+'" data-status="'+statuses[i]+'"><div class="review-card-head"><h3>Câu '+(i+1)+'. '+esc(q.question)+'</h3><span class="review-status '+statuses[i]+'">'+reviewLabels[statuses[i]]+'</span></div>'+reviewBlock(q,answers[i])+'</section>').join('')+'</div><div class="panel empty" id="review-empty" hidden>Không có câu nào trong nhóm này.</div></div>'+
+ '<aside class="panel review-index"><details '+(mobile?'':'open')+'><summary><strong>Danh sách câu</strong><span class="review-chevron">⌄</span></summary><div class="review-index-body"><p class="muted small">'+done+' / '+questions.length+' câu đã trả lời</p><div class="progress"><span style="width:'+(done/questions.length*100)+'%"></span></div>'+
+ '<div class="number-grid review-grid">'+statuses.map((s,i)=>'<button class="review-number '+s+(i===0?' current':'')+'" data-action="review-jump" data-id="'+i+'" aria-label="Câu '+(i+1)+' · '+reviewLabels[s]+'" title="Câu '+(i+1)+' · '+reviewLabels[s]+'">'+(i+1)+'</button>').join('')+'</div>'+
+ '<div class="review-legend">'+Object.entries(reviewLabels).map(([id,label])=>'<span><i class="review-swatch '+id+'"></i>'+label+'</span>').join('')+'</div></div></details></aside>'+
+ '<button class="btn primary review-mobile-trigger" data-action="review-open-grid">'+icon('grid')+'Danh sách câu</button></section>';
+}
+function setReviewActive(i){
+ if(!reviewState||reviewState.active===i)return;
+ reviewState.active=i;
+ document.querySelectorAll('.review-number').forEach(b=>{const current=+b.dataset.id===i;b.classList.toggle('current',current);if(current)b.setAttribute('aria-current','true');else b.removeAttribute('aria-current');});
+ const grid=document.querySelector('.review-grid'),btn=grid?.querySelector('[data-id="'+i+'"]');
+ if(grid&&btn&&grid.scrollHeight>grid.clientHeight){
+  const top=btn.offsetTop-grid.offsetTop;
+  if(top<grid.scrollTop||top+btn.offsetHeight>grid.scrollTop+grid.clientHeight)grid.scrollTop=top;
+ }
+}
+function filterReview(filter){
+ if(!reviewState)return;
+ reviewState.filter=filter;
+ document.querySelectorAll('.review-filter').forEach(b=>{const active=b.dataset.id===filter;b.classList.toggle('active',active);b.setAttribute('aria-pressed',String(active));});
+ document.querySelectorAll('.review-card').forEach(c=>c.hidden=filter!=='all'&&c.dataset.status!==filter);
+ if($('review-empty'))$('review-empty').hidden=reviewState.counts[filter]>0;
+ document.querySelectorAll('.review-number').forEach(b=>b.classList.toggle('dimmed',filter!=='all'&&reviewState.statuses[+b.dataset.id]!==filter));
+}
+function trackReview(){
+ if(reviewFrame)return;
+ reviewFrame=requestAnimationFrame(()=>{
+  reviewFrame=0;if(!$('review-workspace')||!reviewState)return;
+  const cards=Array.from(document.querySelectorAll('.review-card:not([hidden])'));
+  let current=cards[0];
+  for(const c of cards){if(c.getBoundingClientRect().top<=140)current=c;else break;}
+  if(current)setReviewActive(+current.id.replace('review-question-',''));
+ });
+}
+window.addEventListener('scroll',trackReview,{passive:true});
+document.addEventListener('click',e=>{
+ const b=e.target.closest('[data-action]');if(!b||!reviewState)return;
+ if(b.dataset.action==='review-open-grid'){
+  openDialog('Danh sách câu hỏi','<div class="number-grid review-grid review-dialog-grid">'+reviewState.statuses.map((s,i)=>'<button class="review-number '+s+(i===reviewState.active?' current':'')+'" data-action="review-jump" data-id="'+i+'" aria-label="Câu '+(i+1)+' · '+reviewLabels[s]+'">'+(i+1)+'</button>').join('')+'</div>','Đóng',closeDialog);
+ }
+ if(b.dataset.action==='review-filter'){
+  filterReview(b.dataset.id);
+  const first=document.querySelector('.review-card:not([hidden])');
+  if(first){setReviewActive(+first.id.replace('review-question-',''));first.scrollIntoView({behavior:'smooth',block:'start'});}
+ }
+ if(b.dataset.action==='review-jump'){
+  const i=+b.dataset.id;
+  if($('dialog').open)closeDialog();
+  if(reviewState.filter!=='all'&&reviewState.statuses[i]!==reviewState.filter)filterReview('all');
+  const details=b.closest('details');if(details&&window.matchMedia('(max-width:850px)').matches)details.open=false;
+  setReviewActive(i);$('review-question-'+i)?.scrollIntoView({behavior:'smooth',block:'start'});
+ }
+});
+
 // Teacher workspace and student portal.
 let online=false,teacherKey='',teacherData=[],resultData=null,selectedAssignment='',studentInfo=null,studentAttempt=null;
 let studentIndex=0,studentTimer=null,studentBusy=false,teacherAddresses=[],syncQueue=Promise.resolve(),loadSequence=0;
@@ -954,6 +1052,13 @@ function renderPortal(){
    (attempts.length?'<div class="panel table-wrap"><table><thead><tr><th>Học sinh</th><th>Lớp</th><th>Trạng thái</th><th>Điểm</th><th></th></tr></thead><tbody>'+attempts.map(t=>'<tr><td>'+esc(t.student)+'</td><td>'+esc(t.className)+'</td><td><span class="tag '+(t.submittedAt?'green':'warn')+'">'+(t.submittedAt?'Đã nộp':'Đang làm')+'</span></td><td>'+(t.submittedAt?((t.points??t.correct)/t.total*10).toFixed(1):'—')+'</td><td>'+(t.submittedAt?button('Chi tiết','attempt-detail','file','ghost',t.id):'')+'</td></tr>').join('')+'</tbody></table></div>':'<div class="panel empty"><h3>Chưa có học sinh tham gia</h3><p>Chia sẻ mã bài để học sinh bắt đầu làm.</p></div>')+
    '<div class="actions">'+button('Chia sẻ mã bài','share','arrow','primary',a.code)+button(a.open?'Đóng bài':'Mở lại bài','toggle-assignment','clock','secondary',a.code)+'</div>';
  }
+ if(screen==='attempt-review'){
+  const t=resultData?.attempts.find(a=>a.id===selectedAttemptReview);
+  if(!t){$('main').innerHTML='<div class="panel empty">Không tìm thấy bài làm.</div>';return;}
+  $('main').innerHTML=head('Xem lại bài làm',esc(t.student),'Lớp '+esc(t.className)+' · '+esc(resultData.assignment.title),button('Về danh sách','review-back','arrow','secondary'))+
+   '<div class="panel result-panel"><div class="result-score">'+((t.points??t.correct)/t.total*10).toFixed(1)+' / 10</div><p class="muted">'+t.correct+' / '+t.total+' câu đúng hoàn toàn</p></div>'+
+   reviewWorkspace(t.review,t.review.map(q=>q.selected));
+ }
  if(isStudentScreen())renderStudent();
 }
 function emptyAssignments(){return '<div class="panel empty"><div class="heading-icon">'+icon('layers')+'</div><h3>Chưa có bài giao</h3><p>Tạo bài từ thư viện để học sinh có thể nhập mã và làm bài.</p><div class="actions" style="justify-content:center">'+button('Tạo bài giao','publish','plus','primary')+'</div></div>';}
@@ -998,9 +1103,10 @@ async function viewResults(code){
  try{const r=await api('/api/assignments/'+encodeURIComponent(code)+'/results');if(screen==='results'&&selectedAssignment===code){resultData=r;render();}}
  catch(e){toast(e.message);go('assignments');}
 }
+let selectedAttemptReview='';
 function detailDialog(id){
  const t=resultData?.attempts.find(a=>a.id===id);if(!t)return;
- openDialog('Bài làm của '+t.student,'<p class="muted">'+esc(t.className)+' · '+((t.points??t.correct)/t.total*10).toFixed(1)+' / 10</p><div class="detail-list">'+t.review.map((q,i)=>'<div><h3>Câu '+(i+1)+'. '+esc(q.question)+'</h3><p class="small">Học sinh trả lời · '+esc(Q.responseText(q,q.selected))+'</p><p class="small">Đáp án · '+esc(Q.correctText(q))+'</p></div>').join('')+'</div>','Đóng',closeDialog);
+ selectedAttemptReview=id;go('attempt-review');
 }
 function exportResults(){
  if(!resultData)return;
@@ -1061,7 +1167,7 @@ function renderStudent(){
  if(screen==='student-result'){
   const s=studentAttempt;
   $('main').innerHTML='<div class="student-narrow wide"><section class="panel result-panel"><div class="eyebrow">Đã nộp bài</div><h1>'+esc(s.title)+'</h1><div class="result-score">'+((s.points??s.correct)/s.total*10).toFixed(1)+' / 10</div><p class="muted">'+s.correct+' / '+s.total+' câu đúng hoàn toàn · '+esc(s.student)+'</p><div class="actions">'+button('Về cổng học sinh','student-home','arrow','primary')+'</div></section>'+
-   (s.review?'<div class="section-title"><h2>Đáp án chi tiết</h2></div><div class="editor-stack">'+s.review.map((q,i)=>'<section class="panel result-panel"><h3>Câu '+(i+1)+'. '+esc(q.question)+'</h3>'+reviewBlock(q,q.selected)+'</section>').join('')+'</div>':'')+'</div>';
+   (s.review?reviewWorkspace(s.review,s.review.map(q=>q.selected)):'')+'</div>';
  }
 }
 function queueStudentShort(i,value){
@@ -1153,6 +1259,7 @@ document.addEventListener('click',async e=>{
   case 'share':shareDialog(id);break;
   case 'view-results':viewResults(id);break;
   case 'attempt-detail':detailDialog(id);break;
+  case 'review-back':go('results');break;
   case 'export-results':exportResults();break;
   case 'toggle-assignment':{
    const current=resultData?.assignment;if(!current)break;
