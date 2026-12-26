@@ -9,9 +9,38 @@ try{localDB=JSON.parse(localStorage.getItem(localPortalKey)||'{}')||{};}catch(e)
 const publishedKey='quizflow_published_v1';
 let hostedAssignments=[];
 try{const saved=JSON.parse(localStorage.getItem(publishedKey)||'[]');if(Array.isArray(saved))hostedAssignments=saved;}catch(e){}
-function rememberPublished(a){
+function rememberPublished(a,deckId){
+ a={...a,deckId};
  hostedAssignments=[a,...hostedAssignments.filter(x=>x.code!==a.code)].slice(0,200);
  try{localStorage.setItem(publishedKey,JSON.stringify(hostedAssignments));}catch(e){}
+}
+function editPublishedSource(code){
+ const a=hostedAssignments.find(x=>x.code===code);if(!a)return;
+ const matches=allDecks().filter(d=>d.title===a.title);
+ const d=a.deckId?getDeck(a.deckId):(matches.length===1?matches[0]:null);
+ if(!d){toast('Không tìm thấy đề gốc trên trình duyệt này. Mở Thư viện đề để chọn đề.');return;}
+ openDialog('Sửa đề gốc','<p>Thay đổi đề gốc sẽ không sửa bài đã giao. Sau khi lưu, hãy tạo bài giao mới để có mã mới.</p>','Mở trình sửa',()=>{
+  closeDialog();draft=JSON.parse(JSON.stringify(d));if(d.id==='sample')draft.id=null;go('editor');
+ });
+}
+function hidePublished(code){
+ openDialog('Ẩn khỏi danh sách','<p>Ẩn mã <strong>'+esc(code)+'</strong> trên trình duyệt này? Học sinh vẫn có thể dùng mã. Để ngừng nhận bài, hãy đóng bài trong cổng giáo viên trên máy tính.</p>','Ẩn khỏi danh sách',()=>{
+  hostedAssignments=hostedAssignments.filter(a=>a.code!==code);
+  try{localStorage.setItem(publishedKey,JSON.stringify(hostedAssignments));}catch(e){}
+  closeDialog();render();toast('Đã ẩn mục trên trình duyệt.');
+ });
+}
+function editAssigned(){
+ const a=resultData?.assignment;if(!a||!Array.isArray(a.questions))return;
+ if(resultData.attempts.length){toast('Đã có học sinh bắt đầu. Hãy đóng bài và tạo phiên bản mới.');return;}
+ editingAssignment={code:a.code,settings:{description:a.description,minutes:a.minutes,closesAt:a.closesAt,mode:a.mode,showReview:a.showReview,shuffle:a.shuffle}};
+ draft={id:'assignment-'+a.code,title:a.title,source:'Bài giao '+a.code,questions:JSON.parse(JSON.stringify(a.questions))};go('editor');
+}
+function deleteAssigned(code){
+ openDialog('Xóa bài giao','<p>Xóa bài giao <strong>'+esc(code)+'</strong>? Mã này sẽ không còn dùng được. Bài đã có lượt làm cần được đóng để giữ kết quả.</p>','Xóa bài giao',async()=>{
+  try{await api('/api/assignments/'+encodeURIComponent(code),'DELETE');closeDialog();go('assignments');toast('Đã xóa bài giao.');}
+  catch(e){toast(e.message);}
+ });
 }
 const makeLocalId=()=>{const b=new Uint8Array(24);if(window.crypto?.getRandomValues)crypto.getRandomValues(b);else for(let i=0;i<b.length;i++)b[i]=Math.floor(Math.random()*256);return Array.from(b,n=>n.toString(16).padStart(2,'0')).join('');};
 const localEngine=QuizFlowEngine(localDB,makeLocalId);
@@ -84,7 +113,7 @@ function renderPortal(){
    '<div class="actions"><button class="btn primary" data-action="publish-selected">'+icon('layers')+' Tạo bài giao</button>'+button('Mở thư viện','nav','book','secondary','library')+'</div>':
    '<p>Chưa có đề hoàn chỉnh. Hãy tạo đề và điền đủ đáp án.</p><div class="actions">'+button('Tạo đề','manual','plus','primary')+'</div>')+'</section>'+
    '<div class="section-title"><div><h2>Bài giao trên trình duyệt này</h2><p>Chia sẻ mã hoặc liên kết với học sinh.</p></div></div>'+
-   (hostedAssignments.length?'<div class="library-list">'+hostedAssignments.map(a=>'<div class="panel assignment-row"><div class="deck-icon">'+icon('layers')+'</div><div class="deck-info"><h3>'+esc(a.title)+'</h3><div class="meta">Mã '+esc(a.code)+' · '+a.count+' câu</div></div><div class="row-actions">'+button('Chia sẻ','share','arrow','primary',a.code)+'</div></div>').join('')+'</div>':
+   (hostedAssignments.length?'<div class="library-list">'+hostedAssignments.map(a=>'<div class="panel assignment-row"><div class="deck-icon">'+icon('layers')+'</div><div class="deck-info"><h3>'+esc(a.title)+'</h3><div class="meta">Mã '+esc(a.code)+' · '+a.count+' câu</div></div><div class="row-actions">'+button('Sửa đề gốc','edit-published-source','edit','secondary',a.code)+button('Ẩn','hide-published','trash','ghost',a.code)+button('Chia sẻ','share','arrow','primary',a.code)+'</div></div>').join('')+'</div>':
    '<div class="panel empty"><h3>Chưa có bài giao</h3><p>Tạo bài giao để nhận mã học sinh.</p></div>');
   return;
  }
@@ -119,7 +148,7 @@ function renderPortal(){
    '<div class="metrics">'+metric('Đã nộp',submitted.length,'check','mint')+metric('Đang làm',attempts.length-submitted.length,'clock','violet')+metric('Điểm trung bình',submitted.length?avg.toFixed(1):'—','grid','amber')+'</div>'+
    '<div class="section-title"><h2>Danh sách học sinh</h2>'+button('Xuất CSV','export-results','file','secondary')+'</div>'+
    (attempts.length?'<div class="panel table-wrap"><table><thead><tr><th>Học sinh</th><th>Lớp</th><th>Trạng thái</th><th>Điểm</th><th></th></tr></thead><tbody>'+attempts.map(t=>'<tr><td>'+esc(t.student)+'</td><td>'+esc(t.className)+'</td><td><span class="tag '+(t.submittedAt?'green':'warn')+'">'+(t.submittedAt?'Đã nộp':'Đang làm')+'</span></td><td>'+(t.submittedAt?((t.points??t.correct)/t.total*10).toFixed(1):'—')+'</td><td>'+(t.submittedAt?button('Chi tiết','attempt-detail','file','ghost',t.id):'')+'</td></tr>').join('')+'</tbody></table></div>':'<div class="panel empty"><h3>Chưa có học sinh tham gia</h3><p>Chia sẻ mã bài để học sinh bắt đầu làm.</p></div>')+
-   '<div class="actions">'+button('Chia sẻ mã bài','share','arrow','primary',a.code)+button(a.open?'Đóng bài':'Mở lại bài','toggle-assignment','clock','secondary',a.code)+'</div>';
+   '<div class="actions">'+button('Chia sẻ mã bài','share','arrow','primary',a.code)+button(a.open?'Đóng bài':'Mở lại bài','toggle-assignment','clock','secondary',a.code)+button('Sửa bài giao','edit-assignment','edit','secondary',a.code)+button('Xóa bài giao','delete-assignment','trash','ghost',a.code)+'</div>';
  }
  if(screen==='attempt-review'){
   const t=resultData?.attempts.find(a=>a.id===selectedAttemptReview);
@@ -145,7 +174,7 @@ function publishDialog(id){
  if(!title){toast('Hãy nhập tên bài giao.');return;}
  if(close&&new Date(close).getTime()<=Date.now()){toast('Hạn nộp phải ở tương lai.');return;}
  const payload={title,description:$('pub-description').value,questions:d.questions,deck:d,mode:$('pub-mode').value,minutes:+$('pub-minutes').value,closesAt:close?new Date(close).toISOString():null,shuffle:$('pub-shuffle').checked,showReview:$('pub-review').checked};
- try{const a=await api('/api/assignments','POST',payload);if(hostedStudio)rememberPublished(a);closeDialog();go('assignments');shareDialog(a.code);}
+ try{const a=await api('/api/assignments','POST',payload);if(hostedStudio)rememberPublished(a,d.id);closeDialog();go('assignments');shareDialog(a.code);}
  catch(e){toast(e.message);}
  });
  $('pub-deck').addEventListener('change',()=>{$('pub-title').value=getDeck($('pub-deck').value).title;});
@@ -334,6 +363,10 @@ document.addEventListener('click',async e=>{
   case 'export-deck':exportDeck(id);break;
   case 'export-selected':if($('handoff-deck'))exportDeck($('handoff-deck').value);break;
   case 'publish-selected':if($('handoff-deck'))publishDialog($('handoff-deck').value);break;
+  case 'edit-published-source':editPublishedSource(id);break;
+  case 'hide-published':hidePublished(id);break;
+  case 'edit-assignment':editAssigned();break;
+  case 'delete-assignment':deleteAssigned(id);break;
   case 'restore':restoreWorkspace();break;
   case 'share':shareDialog(id);break;
   case 'view-results':viewResults(id);break;

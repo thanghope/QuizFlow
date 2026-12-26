@@ -31,6 +31,20 @@
   };
   const teacherAttempt=t=>{expire(t);return {id:t.id,student:t.student,className:t.className,startedAt:t.startedAt,submittedAt:t.submittedAt||null,correct:t.correct??null,points:t.points??t.correct??null,total:t.questions.length,
    review:t.submittedAt?t.questions.map((q,i)=>({...q,selected:t.answers[i]??null,credit:Q.credit(q,t.answers[i])})):[]};};
+  const assignmentFields=(body,allowPast=false)=>{
+   if(!text(body.title)||!Array.isArray(body.questions)||!body.questions.length||body.questions.length>500)fail('Đề cần từ 1 đến 500 câu hỏi.');
+   const questions=body.questions.map(q=>{
+    if(!Q.complete(q))fail('Câu hỏi hoặc đáp án chưa đầy đủ.');
+    const out={type:Q.type(q),question:text(q.question,5000),note:text(q.note,5000)};
+    if(out.type==='mcq'){out.options=q.options.map(o=>text(o,3000));out.answer=q.answer;}
+    if(out.type==='tf')out.statements=q.statements.map(s=>({text:text(s.text,3000),answer:s.answer}));
+    if(out.type==='short')out.accepted=q.accepted.filter(a=>text(a,2000)).map(a=>text(a,2000));
+    return out;
+   });
+   const minutes=[0,5,10,15,20,30,45,60,90,120].includes(+body.minutes)?+body.minutes:30;
+   let closesAt=null;if(body.closesAt){const d=Date.parse(body.closesAt);if(!Number.isFinite(d)||(!allowPast&&d<=Date.now()))fail('Thời hạn phải hợp lệ.');closesAt=new Date(d).toISOString();}
+   return {title:text(body.title,200),description:text(body.description,1000),questions,minutes,closesAt,mode:body.mode==='practice'?'practice':'exam',showReview:body.showReview!==false,shuffle:!!body.shuffle};
+  };
   return function dispatch(method,path,body={}){
    const parts=path.split('/').filter(Boolean);
    if(path==='/api/workspace'){
@@ -53,25 +67,26 @@
    }
    if(path==='/api/assignments'&&method==='GET')return db.assignments.map(summary);
    if(path==='/api/assignments'&&method==='POST'){
-    if(!text(body.title)||!Array.isArray(body.questions)||!body.questions.length||body.questions.length>500)fail('Đề cần từ 1 đến 500 câu hỏi.');
-    const questions=body.questions.map(q=>{
-     if(!Q.complete(q))fail('Câu hỏi hoặc đáp án chưa đầy đủ.');
-     const out={type:Q.type(q),question:text(q.question,5000),note:text(q.note,5000)};
-     if(out.type==='mcq'){out.options=q.options.map(o=>text(o,3000));out.answer=q.answer;}
-     if(out.type==='tf')out.statements=q.statements.map(s=>({text:text(s.text,3000),answer:s.answer}));
-     if(out.type==='short')out.accepted=q.accepted.filter(a=>text(a,2000)).map(a=>text(a,2000));
-     return out;
-    });
-    const minutes=[0,5,10,15,20,30,45,60,90,120].includes(+body.minutes)?+body.minutes:30;
-    let closesAt=null;if(body.closesAt){const d=Date.parse(body.closesAt);if(!Number.isFinite(d)||d<=Date.now())fail('Thời hạn phải ở tương lai.');closesAt=new Date(d).toISOString();}
+    const fields=assignmentFields(body);
     let code;do{code=makeId().replace(/[^a-zA-Z0-9]/g,'').slice(0,7).toUpperCase();}while(db.assignments.some(a=>a.code===code));
-    const a={code,title:text(body.title,200),description:text(body.description,1000),questions,minutes,closesAt,mode:body.mode==='practice'?'practice':'exam',showReview:body.showReview!==false,shuffle:!!body.shuffle,open:true,createdAt:new Date().toISOString()};
+    const a={code,...fields,open:true,createdAt:new Date().toISOString()};
     db.assignments.unshift(a);return summary(a);
    }
    if(parts[1]==='assignments'&&parts[2]){
     const a=assignment(parts[2]);
-    if(parts.length===3&&method==='PATCH'){a.open=!!body.open;return summary(a);}
-    if(parts[3]==='results'&&method==='GET')return {assignment:summary(a),attempts:db.attempts.filter(t=>t.code===a.code).map(teacherAttempt)};
+    if(parts.length===3&&method==='PATCH'){
+     if(Array.isArray(body.questions)){
+      if(db.attempts.some(t=>t.code===a.code))fail('Đã có học sinh bắt đầu. Hãy đóng bài và tạo phiên bản mới.');
+      Object.assign(a,assignmentFields(body,true));
+     }
+     if(typeof body.open==='boolean')a.open=body.open;
+     return summary(a);
+    }
+    if(parts.length===3&&method==='DELETE'){
+     if(db.attempts.some(t=>t.code===a.code))fail('Bài đã có lượt làm. Hãy đóng bài để giữ kết quả.');
+     db.assignments=db.assignments.filter(x=>x.code!==a.code);return {ok:true};
+    }
+    if(parts.length===4&&parts[3]==='results'&&method==='GET')return {assignment:{...summary(a),description:a.description,questions:a.questions,shuffle:a.shuffle},attempts:db.attempts.filter(t=>t.code===a.code).map(teacherAttempt)};
    }
    if(parts[1]==='join'&&parts[2]){
     const a=assignment(parts[2].toUpperCase());

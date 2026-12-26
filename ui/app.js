@@ -28,7 +28,7 @@ const key='quizflow_workspace_v1';
 const sample={id:'sample',title:'Tin học 12 · Bài 11–14',source:'Đề mẫu',questions:window.SAMPLE_BANK.map(q=>({question:q.question,options:q.options.slice(),answer:q.answer,note:q.note||'',lesson:q.lesson}))};
 let storage={decks:[],history:[]};
 try{const saved=JSON.parse(localStorage.getItem(key)||'null');if(saved&&Array.isArray(saved.decks)&&Array.isArray(saved.history))storage=saved;}catch(e){}
-let screen='overview', draft=null, session=null, timer=null, toastTimer=null, modalAction=null;
+let screen='overview', draft=null, session=null, timer=null, toastTimer=null, modalAction=null,editingAssignment=null;
 const persist=()=>{try{localStorage.setItem(key,JSON.stringify(storage));queueWorkspaceSync();return true;}catch(e){toast('Không lưu được vào trình duyệt. Hãy kiểm tra dung lượng lưu trữ.');return false;}};
 function toast(msg){$('toast').textContent=msg;$('toast').classList.add('show');clearTimeout(toastTimer);toastTimer=setTimeout(()=>$('toast').classList.remove('show'),3500);}
 const allDecks=()=>[...storage.decks,sample];
@@ -43,6 +43,7 @@ function nav(){
  $('topbar').innerHTML='<div class="crumb"><span>Không gian giáo viên</span>'+icon('chevron')+'<strong>'+labels[screen]+'</strong></div><div class="top-right"><button class="btn secondary portal-shortcut" data-action="open-student">'+icon('play')+'<span>Cổng học sinh</span></button><span class="local-dot"></span><span class="connection-label">'+(hostedStudio?'Lưu trong trình duyệt':online?'Máy chủ đang chạy':'Chế độ cục bộ')+'</span><div class="top-avatar"><div class="avatar">GV</div></div></div>';
 }
 function go(next){
+ if(screen==='editor'&&next!=='editor'&&editingAssignment)editingAssignment=null;
  if(screen==='quiz'&&next!=='quiz')stopTimer();
  if(online&&!studentRoute){
   if(next==='vip'&&location.pathname!=='/vip')history.pushState(null,'','/vip');
@@ -256,6 +257,7 @@ const recoveryKey='quizflow_editor_recovery_v1';
 function getRecovery(){try{return JSON.parse(localStorage.getItem(recoveryKey)||'null');}catch(e){return null;}}
 function clearRecovery(){clearTimeout(recoveryTimer);try{localStorage.removeItem(recoveryKey);}catch(e){}}
 function queueRecovery(){
+ if(editingAssignment)return;
  clearTimeout(recoveryTimer);recoveryTimer=setTimeout(()=>{
   if(screen==='editor'&&draft)try{localStorage.setItem(recoveryKey,JSON.stringify(draft));}catch(e){}
  },300);
@@ -327,11 +329,22 @@ document.addEventListener('change',e=>{
 function scrollEditor(i){$('edit-card-'+i)?.scrollIntoView({behavior:'smooth',block:'start'});}
 async function saveDeck(asDraft=false){
  if(deckSaving)return;
+ if(editingAssignment&&asDraft){toast('Bài giao cần đủ câu hỏi và đáp án.');return;}
  if(!draft.title.trim()){toast('Hãy nhập tên đề.');$('deck-title').focus();return;}
  if(!draft.questions.length){toast('Đề cần ít nhất một câu hỏi.');return;}
  const bad=draft.questions.findIndex(q=>!Q.complete(q));
  if(!asDraft&&bad>=0){toast('Câu '+(bad+1)+' chưa hoàn chỉnh.');scrollEditor(bad);return;}
  const questions=draft.questions.map(q=>{const copy={...q};delete copy._variants;if(!asDraft&&Q.type(copy)==='short')copy.accepted=copy.accepted.map(s=>s.trim()).filter(Boolean);return copy;});
+ if(editingAssignment){
+  const {code,settings}=editingAssignment;
+  deckSaving=true;
+  try{
+   await api('/api/assignments/'+encodeURIComponent(code),'PATCH',{...settings,title:draft.title,questions});
+   editingAssignment=null;draft=null;await viewResults(code);toast('Đã cập nhật bài giao.');
+  }catch(e){toast(e.message);}
+  finally{deckSaving=false;}
+  return;
+ }
  const deck={...draft,questions,id:draft.id||uid(),title:draft.title.trim(),date:dateLabel(),status:bad<0?'ready':'draft'};
  if(!draft.id&&!hostedStudio){
   deckSaving=true;
@@ -528,7 +541,7 @@ document.addEventListener('click',e=>{
  case 'manual':manual();break;
  case 'close-dialog':closeDialog();break;
  case 'dialog-confirm':{const fn=modalAction;if(fn)fn();break;}
- case 'leave-editor':navigate('library');break;
+ case 'leave-editor':if(editingAssignment){const code=editingAssignment.code;editingAssignment=null;draft=null;viewResults(code);}else navigate('library');break;
  case 'edit-deck':{const d=getDeck(id);if(d&&d.id!=='sample'){draft=JSON.parse(JSON.stringify(d));go('editor');}break;}
  case 'delete-deck':{const d=getDeck(id);if(!d||d.id==='sample')break;openDialog('Xóa đề','<p>Bạn có muốn xóa đề <strong>'+esc(d.title)+'</strong> khỏi thư viện trên thiết bị này?</p>','Xóa đề',()=>{storage.decks=storage.decks.filter(x=>x.id!==id);persist();closeDialog();nav();render();toast('Đã xóa đề.');});break;}
  case 'add-question':draft.questions.push(blankQuestion());renderEditor();document.querySelectorAll('.edit-card')[draft.questions.length-1].scrollIntoView({behavior:'smooth'});break;
