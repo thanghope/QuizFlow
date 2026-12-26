@@ -43,7 +43,15 @@ function editAssigned(){
 function deleteAssigned(code){
  const count=resultData?.assignment?.code===code?resultData.attempts.length:null;
  openDialog('Xóa vĩnh viễn bài giao','<p>Xóa bài <strong>'+esc(code)+'</strong>'+(count!==null?' và '+count+' lượt làm':' và toàn bộ lượt làm liên quan')+'? Học sinh sẽ không dùng được mã này. Ứng dụng không thể hoàn tác thao tác.</p>','Xóa vĩnh viễn',async()=>{
-  try{await api('/api/assignments/'+encodeURIComponent(code),'DELETE');closeDialog();go('assignments');toast('Đã xóa bài giao.');}
+  try{
+   await api('/api/assignments/'+encodeURIComponent(code),'DELETE');
+   if(hostedStudio){
+    hostedAssignments=hostedAssignments.filter(a=>a.code!==code);
+    try{localStorage.setItem(publishedKey,JSON.stringify(hostedAssignments));}catch(e){}
+    closeDialog();nav();render();
+   }else{closeDialog();go('assignments');}
+   toast('Đã xóa bài giao và các lượt làm.');
+  }
   catch(e){toast(e.message);}
  });
 }
@@ -51,6 +59,11 @@ const makeLocalId=()=>{const b=new Uint8Array(24);if(window.crypto?.getRandomVal
 const localEngine=QuizFlowEngine(localDB,makeLocalId);
 function isStudentScreen(){return ['student','student-ready','student-quiz','student-result'].includes(screen);}
 async function api(path,method='GET',body){
+ if(hostedStudio&&method==='DELETE'&&path.startsWith('/api/assignments/')){
+  const res=await fetch(path,{method});
+  const data=await res.json();if(!res.ok)throw Error(data.error||'Không xóa được bài giao.');
+  return data;
+ }
  if(hostedStudio&&path==='/api/assignments'&&method==='POST'){
   const res=await fetch('/api/publish',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});
   const data=await res.json();if(!res.ok)throw Object.assign(Error(data.error||'Không tạo được bài giao.'),{status:res.status,remainingToday:data.remainingToday,resetAt:data.resetAt});
@@ -118,7 +131,7 @@ function renderPortal(){
    '<div class="actions"><button class="btn primary" data-action="publish-selected">'+icon('layers')+' Tạo bài giao</button>'+button('Mở thư viện','nav','book','secondary','library')+'</div>':
    '<p>Chưa có đề hoàn chỉnh. Hãy tạo đề và điền đủ đáp án.</p><div class="actions">'+button('Tạo đề','manual','plus','primary')+'</div>')+'</section>'+
    '<div class="section-title"><div><h2>'+(hostedStudio?'Bài giao trên trình duyệt này':'Bài giao đã tạo')+'</h2><p>Chia sẻ mã hoặc liên kết với học sinh.</p></div></div>'+
-   (!hostedStudio&&teacherData.length?'<div class="library-list">'+teacherData.map(assignmentRow).join('')+'</div>':hostedStudio&&hostedAssignments.length?'<div class="library-list">'+hostedAssignments.map(a=>'<div class="panel assignment-row"><div class="deck-icon">'+icon('layers')+'</div><div class="deck-info"><h3>'+esc(a.title)+'</h3><div class="meta">Mã '+esc(a.code)+' · '+a.count+' câu</div></div><div class="row-actions">'+button('Sửa đề gốc','edit-published-source','edit','secondary',a.code)+button('Cách xóa','assignment-delete-help','trash','ghost',a.code)+button('Chia sẻ','share','arrow','primary',a.code)+'</div></div>').join('')+'</div>':
+   (!hostedStudio&&teacherData.length?'<div class="library-list">'+teacherData.map(assignmentRow).join('')+'</div>':hostedStudio&&hostedAssignments.length?'<div class="library-list">'+hostedAssignments.map(a=>'<div class="panel assignment-row"><div class="deck-icon">'+icon('layers')+'</div><div class="deck-info"><h3>'+esc(a.title)+'</h3><div class="meta">Mã '+esc(a.code)+' · '+a.count+' câu</div></div><div class="row-actions">'+button('Sửa đề gốc','edit-published-source','edit','secondary',a.code)+button('Xóa bài giao','delete-assignment','trash','ghost',a.code)+button('Chia sẻ','share','arrow','primary',a.code)+'</div></div>').join('')+'</div>':
    '<div class="panel empty"><h3>Chưa có bài giao</h3><p>Tạo bài giao để nhận mã học sinh.</p></div>');
   return;
  }
